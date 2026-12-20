@@ -13,5 +13,12 @@ window.TASTEMAN = {
     noten: [["Fleisch", 9.5], ["Extras", 9.2], ["Brot", 8.9], ["Sauce", 8.5], ["Salat", 8.4]],
     fakten: ["Gemüse-Hähnchen-Döner (Mo bis Do)", "Saucen hausgemacht", "Extra: frittiertes Gemüse", "Limette", "Sumak"],
     text: "Der Gemüse-Hähnchen-Döner, den es nur montags bis donnerstags gibt, ist ein echter Tipp. Das Fleisch ist überragend, das Brot super, die Saucen selbst gemacht. Das Highlight obendrauf ist das frittierte Gemüse mit Limette und Sumak. Sehr lecker, der Name passt!"
+  },
+  "n10916463412": {
+    datum: "20.12.2026",
+    gesamt: 9.3,
+    noten: [["Ezme", 9.8], ["Brot", 9.5], ["Sauce", 8.9], ["Salat", 8.9]],
+    fakten: ["Steak-Döner", "Sauerteigbrot", "Saucen hausgemacht", "Ezme mit Limette und Sumak"],
+    text: "Der Steak-Döner ist sehr lecker und schön saftig, nicht zu trocken. Dazu Sauerteigbrot, das richtig überzeugt. Ich nehme hier nur die Ezme, die scharfe Gewürzpaste, und die ist mit Limette und Sumak ein Traum. Die Saucen sind selbst gemacht, der Salat passt. Klare Empfehlung!"
   }
 };
