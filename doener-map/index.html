@@ -262,6 +262,7 @@ const SHOPS = JSON.parse(document.getElementById('shopdata').textContent);
 Object.entries(window.TASTEMAN||{}).forEach(([id,t])=>{ if(t.laden && !SHOPS.some(s=>s.id===id)) SHOPS.push(Object.assign({id},t.laden)); });
 const LON0=7.8, LAT1=55.1, KX=1000/3.6, KY=KX/Math.cos(54*Math.PI/180);
 const byId = new Map();
+SHOPS.forEach(s=>{ if(s.boss) s.cats='b'; else if(window.TASTEMAN&&window.TASTEMAN[s.id]&&!(s.cats||'d').includes('d')) s.cats='d'+(s.cats||''); });
 SHOPS.forEach(s=>{ s.x=(s.lon-LON0)*KX; s.y=(LAT1-s.lat)*KY; byId.set(s.id,s); });
 const $=id=>document.getElementById(id);
 const el=(tag,props,...kids)=>{const e=document.createElement(tag); if(props) for(const k in props){ if(k==='class') e.className=props[k]; else if(k==='text') e.textContent=props[k]; else e.setAttribute(k,props[k]); } kids.forEach(k=>k&&e.appendChild(k)); return e;};
