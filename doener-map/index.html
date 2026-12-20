@@ -81,13 +81,20 @@ input[type=text]:focus,textarea:focus{outline:2px solid var(--gold);outline-offs
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid #444;background:#101010;color:var(--ink);border-radius:99px;padding:10px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:44px}
 .chip[aria-pressed=true]{background:var(--gold);color:#111;border-color:var(--gold)}
-.stars{display:flex;gap:6px}
-.stars button{width:44px;height:44px;border-radius:8px;border:1px solid #444;background:#101010;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.stars{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:480px}
+.stars button{width:100%;height:42px;padding:0;border-radius:8px;border:1px solid #444;background:#101010;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .stars button[aria-pressed=true]{background:var(--gold);color:#111;border-color:var(--gold)}
 fieldset{border:0;padding:0;margin:0 0 16px}
 legend{font-size:14px;font-weight:700;margin-bottom:8px;padding:0}
 legend small{color:var(--mute);font-weight:500}
 .opt{border-top:1px solid #2a2a2a;padding-top:14px;margin-top:4px}
+.infobtn{width:26px;height:26px;border-radius:50%;border:1px solid var(--gold);background:transparent;color:var(--gold);font:inherit;font-weight:800;font-size:14px;cursor:pointer;margin-left:6px;vertical-align:middle;line-height:1}
+.infobox{background:#171717;border:1px solid #3a3a3a;border-left:3px solid var(--gold);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.5;color:#ddd8cf;margin:0 0 12px}
+.xrow{background:#101010;border:1px solid #2a2a2a;border-radius:10px;padding:10px;margin-bottom:10px}
+.xrow .xhead{display:flex;gap:8px;margin-bottom:8px}
+.xrow .xhead input{flex:1;padding:10px}
+.xrow .xdel{min-width:44px;border:1px solid #444;background:#0f0f0f;color:var(--ink);border-radius:8px;cursor:pointer;font:inherit}
+.addx{border:1px dashed var(--gold);background:transparent;color:var(--gold);border-radius:99px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
 .toplist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:t}
 .toplist li button{width:100%;display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;background:#101010;border:1px solid #2a2a2a;border-radius:8px;padding:10px 12px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:44px}
 .toplist li button:hover{border-color:var(--gold)}
@@ -205,6 +212,9 @@ footer{border-top:1px solid #222;padding:20px 0 40px;color:#8f897f;font-size:13p
 <div class="sp"><div><div class="eyebrow">Bewerten</div><h2 id="dlgTitle" style="margin-top:6px;font-size:26px"></h2><p class="muted" id="dlgAddr" style="margin-top:4px"></p></div><button type="button" class="btn ghost" id="dlgClose" aria-label="Schließen">✕</button></div>
 <form id="rate" style="margin-top:16px">
 <div id="scoreFields"></div>
+<fieldset id="xFs"><legend>Sonstiges <small>(optional, bis zu 3)</small><button type="button" class="infobtn" id="xInfoBtn" aria-expanded="false" aria-controls="xInfo" aria-label="Was ist Sonstiges?">i</button></legend>
+<p class="infobox" id="xInfo" hidden>Hier kannst du alles bewerten, was dir sonst noch wichtig ist, zum Beispiel Service, Ambiente, Sauberkeit, Wartezeit, Portion oder ein Extra wie frittiertes Gemüse. Tipp auf „+ Punkt hinzufügen“, schreib rein, was du bewertest, und gib 1 bis 10 Punkte. Bis zu 3 eigene Punkte gehen. Sie stehen extra in der Bewertung und zählen nicht in die Gesamtnote.</p>
+<div id="xRows"></div><button type="button" class="addx" id="xAdd">+ Punkt hinzufügen</button></fieldset>
 <div class="opt">
 <p class="muted" style="margin-bottom:14px">Optional, aber Gold wert für alle anderen:</p>
 <fieldset><legend>Welcher Döner? <small>(mehrere möglich)</small></legend><div class="chips" data-multi="art"></div></fieldset>
@@ -236,6 +246,9 @@ const $=id=>document.getElementById(id);
 const el=(tag,props,...kids)=>{const e=document.createElement(tag); if(props) for(const k in props){ if(k==='class') e.className=props[k]; else if(k==='text') e.textContent=props[k]; else e.setAttribute(k,props[k]); } kids.forEach(k=>k&&e.appendChild(k)); return e;};
 
 const SCORES=[['f','Fleisch'],['b','Brot'],['s','Sauce'],['p','Preis-Leistung']];
+const MAXP=10, MAXX=3;
+// alte Bewertungen (vor der 10er-Skala) hatten 1-5 Punkte
+const sc=(r,k)=>{const v=+r[k]||0; return r.v===2?v:v*2;};
 const OPTS={art:['Drehspieß','Steak','Hähnchen','Gemüse'],brot:['Sauerteigbrot','Fladenbrot','Signature-Brot','Anderes'],selbst:['Ja, hausgemacht','Nein','Weiß nicht'],extras:['Sumak','Limette']};
 const LEVELS=[[20,5],[10,4],[6,3],[3,2],[1,1]];
 const levelOf=n=>{for(const [min,l] of LEVELS) if(n>=min) return l; return 0;};
@@ -352,7 +365,7 @@ function showPop(s){
   box.appendChild(el('div',{class:'muted',text:[s.addr,s.ort].filter(Boolean).join(', ')}));
   const t=TM[s.id], a=agg(s.id);
   if(t) box.appendChild(el('div',{class:'popscore',text:'Tasteman: '+Number(t.gesamt).toFixed(1).replace('.',',')+' / 10'}));
-  else if(a) box.appendChild(el('div',{class:'popscore',text:a.total.toFixed(1)+' ★ aus '+a.n}));
+  else if(a) box.appendChild(el('div',{class:'popscore',text:a.total.toFixed(1).replace('.',',')+' / 10 aus '+a.n}));
   else if(!isRevealed(s)) box.appendChild(el('div',{class:'muted',text:'Noch im Nebel'}));
   const b=el('button',{type:'button',class:'btn',text:'Details & bewerten'}); b.addEventListener('click',()=>{ map.closePopup(); $('detail').scrollIntoView({behavior:'smooth',block:'start'}); });
   box.appendChild(b);
@@ -367,17 +380,19 @@ map.on('click',e=>{ if(placing) placeAt(e.latlng); });
 // ---------- stats & aggregates ----------
 function agg(id){
   const list=ratings.get(id)||[]; const n=list.length; if(!n) return null;
-  const avg={}; SCORES.forEach(([k])=>avg[k]=list.reduce((a,r)=>a+(+r[k]||0),0)/n);
+  const avg={}; SCORES.forEach(([k])=>avg[k]=list.reduce((a,r)=>a+sc(r,k),0)/n);
+  const xm=new Map(); list.forEach(r=>(Array.isArray(r.x)?r.x:[]).forEach(o=>{ const name=String(o.n||'').trim().slice(0,30); const v=+o.v; if(!name||!(v>=1&&v<=10)) return; const key=name.toLowerCase(); const e=xm.get(key)||{name,sum:0,n:0}; e.sum+=v; e.n++; xm.set(key,e); }));
+  const xs=[...xm.values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name)).slice(0,8).map(e=>({name:e.name,avg:e.sum/e.n,n:e.n}));
   const total=SCORES.reduce((a,[k])=>a+avg[k],0)/SCORES.length;
   const count=(key)=>{const c={}; list.forEach(r=>{const v=r[key]; (Array.isArray(v)?v:(v?[v]:[])).forEach(x=>c[x]=(c[x]||0)+1);}); return c;};
-  return {n,avg,total,art:count('art'),brot:count('brot'),selbst:count('selbst'),extras:count('extras'),texts:list.filter(r=>r.text).slice(-5).map(r=>r.text)};
+  return {n,avg,total,xs,art:count('art'),brot:count('brot'),selbst:count('selbst'),extras:count('extras'),texts:list.filter(r=>r.text).slice(-5).map(r=>r.text)};
 }
 function renderStats(){
   const rev=SHOPS.filter(isRevealed).length; let total=0; ratings.forEach(l=>total+=l.length);
   $('sRev').textContent=rev; $('sRat').textContent=total; $('sXp').style.width=(rev/SHOPS.length*100).toFixed(1)+'%';
   const top=SHOPS.map(s=>({s,a:agg(s.id)})).filter(x=>x.a).sort((a,b)=>b.a.total-a.a.total||b.a.n-a.a.n).slice(0,10);
   const ol=$('top'); ol.textContent='';
-  top.forEach((x,i)=>{ const b=el('button',{type:'button'},el('span',{class:'rank',text:String(i+1)}),el('span',null,el('strong',{text:x.s.name}),el('br'),el('small',{class:'muted',text:x.s.ort+' · LVL '+levelOf(x.a.n)})),el('span',{class:'tag on',text:x.a.total.toFixed(1)+' ★'})); b.addEventListener('click',()=>select(x.s.id,true)); ol.appendChild(el('li',null,b)); });
+  top.forEach((x,i)=>{ const b=el('button',{type:'button'},el('span',{class:'rank',text:String(i+1)}),el('span',null,el('strong',{text:x.s.name}),el('br'),el('small',{class:'muted',text:x.s.ort+' · LVL '+levelOf(x.a.n)})),el('span',{class:'tag on',text:x.a.total.toFixed(1).replace('.',',')+' / 10'})); b.addEventListener('click',()=>select(x.s.id,true)); ol.appendChild(el('li',null,b)); });
   $('topEmpty').style.display=top.length?'none':'block';
 }
 
@@ -422,10 +437,11 @@ function select(id,center){
   if(s.web){ const url='https://'+s.web; d.appendChild(el('p',{style:'margin-top:6px'},el('a',{href:url,target:'_blank',rel:'noopener',text:s.web}))); }
   if(TM[s.id]) d.appendChild(tmBox(TM[s.id]));
   if(a){
-    d.appendChild(el('p',{style:'margin-top:14px;font-size:15px'},el('strong',{text:a.total.toFixed(1)+' von 5'}),document.createTextNode(' aus '+a.n+(a.n===1?' Bewertung':' Bewertungen'))));
+    d.appendChild(el('p',{style:'margin-top:14px;font-size:15px'},el('strong',{text:a.total.toFixed(1).replace('.',',')+' von 10'}),document.createTextNode(' aus '+a.n+(a.n===1?' Bewertung':' Bewertungen'))));
     const bars=el('div',{class:'bars'});
-    SCORES.forEach(([k,label])=>{ const bar=el('div',{class:'bar'},el('i',{style:'width:'+(a.avg[k]/5*100).toFixed(0)+'%'})); bars.append(el('span',{text:label}),bar,el('span',{text:a.avg[k].toFixed(1)})); });
+    SCORES.forEach(([k,label])=>{ const bar=el('div',{class:'bar'},el('i',{style:'width:'+(a.avg[k]/MAXP*100).toFixed(0)+'%'})); bars.append(el('span',{text:label}),bar,el('span',{text:a.avg[k].toFixed(1).replace('.',',')})); });
     d.appendChild(bars);
+    if(a.xs.length){ d.appendChild(el('p',{class:'muted',style:'margin-top:12px;font-size:13px',text:'Sonstiges (zählt nicht in die Gesamtnote):'})); const xb=el('div',{class:'bars'}); a.xs.forEach(x=>xb.append(el('span',{text:x.name+(x.n>1?' ('+x.n+')':'')}),el('div',{class:'bar'},el('i',{style:'width:'+(x.avg/MAXP*100).toFixed(0)+'%'})),el('span',{text:x.avg.toFixed(1).replace('.',',')}))); d.appendChild(xb); }
     const facts=[]; const fm=(c,label)=>{const t=topKeys(c); if(t.length) facts.push(label+': '+t.map(([k,v])=>k+' ('+v+')').join(', '));};
     fm(a.art,'Döner'); fm(a.brot,'Brot'); fm(a.selbst,'Saucen hausgemacht'); fm(a.extras,'Extras');
     if(facts.length){ const ul=el('ul',{class:'muted',style:'margin:12px 0 0;padding-left:18px'}); facts.forEach(f=>ul.appendChild(el('li',{text:f}))); d.appendChild(ul); }
@@ -447,8 +463,8 @@ function select(id,center){
 const form={};
 function buildForm(){
   const sf=$('scoreFields');
-  SCORES.forEach(([k,label])=>{ const fs=el('fieldset',null,el('legend',{text:label+' '},el('small',{text:'(1 = naja, 5 = Boss)'}))); const st=el('div',{class:'stars'});
-    for(let i=1;i<=5;i++){ const b=el('button',{type:'button','aria-pressed':'false','aria-label':label+' '+i+' von 5',text:String(i)}); b.addEventListener('click',()=>{form[k]=i; [...st.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(j+1<=i)));}); st.appendChild(b); }
+  SCORES.forEach(([k,label])=>{ const fs=el('fieldset',null,el('legend',{text:label+' '},el('small',{text:'(1 = naja, 10 = Boss)'}))); const st=el('div',{class:'stars'});
+    for(let i=1;i<=MAXP;i++){ const b=el('button',{type:'button','aria-pressed':'false','aria-label':label+' '+i+' von '+MAXP,text:String(i)}); b.addEventListener('click',()=>{form[k]=i; [...st.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(j+1<=i)));}); st.appendChild(b); }
     fs.appendChild(st); sf.appendChild(fs); });
   document.querySelectorAll('[data-multi],[data-single]').forEach(box=>{
     const key=box.dataset.multi||box.dataset.single; const multi=!!box.dataset.multi;
@@ -458,8 +474,20 @@ function buildForm(){
     }); box.appendChild(b); });
   });
 }
+function xRow(o){
+  const row=el('div',{class:'xrow'}); const inp=el('input',{type:'text',maxlength:'30',placeholder:'Was bewertest du? z. B. Service','aria-label':'Was bewertest du?'}); inp.value=o&&o.n||'';
+  const del=el('button',{type:'button',class:'xdel','aria-label':'Punkt entfernen',text:'✕'}); del.addEventListener('click',()=>{ row.remove(); xSync(); });
+  row.appendChild(el('div',{class:'xhead'},inp,del)); const st=el('div',{class:'stars'}); row._v=o&&+o.v||0;
+  for(let i=1;i<=MAXP;i++){ const b=el('button',{type:'button','aria-pressed':String(i<=row._v),'aria-label':'Sonstiges '+i+' von '+MAXP,text:String(i)}); b.addEventListener('click',()=>{ row._v=i; [...st.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(j+1<=i))); }); st.appendChild(b); }
+  row.appendChild(st); row._inp=inp; $('xRows').appendChild(row); xSync(); return row;
+}
+function xSync(){ const n=$('xRows').children.length; $('xAdd').style.display=n>=MAXX?'none':''; $('xAdd').textContent=n?'+ Noch einen Punkt':'+ Punkt hinzufügen'; }
+function xRead(){ return [...$('xRows').children].map(r=>({n:r._inp.value.trim().slice(0,30),v:r._v})); }
+$('xAdd').addEventListener('click',()=>{ if($('xRows').children.length<MAXX) xRow(null)._inp.focus(); });
+$('xInfoBtn').addEventListener('click',()=>{ const box=$('xInfo'); box.hidden=!box.hidden; $('xInfoBtn').setAttribute('aria-expanded',String(!box.hidden)); });
 function fillForm(r){
-  SCORES.forEach(([k])=>form[k]=r?r[k]:0);
+  SCORES.forEach(([k])=>form[k]=r?(r.v===2?r[k]:(+r[k]||0)*2):0);
+  $('xRows').textContent=''; (r&&Array.isArray(r.x)?r.x:[]).slice(0,MAXX).forEach(o=>xRow(o)); xSync(); $('xInfo').hidden=true; $('xInfoBtn').setAttribute('aria-expanded','false');
   ['art','extras'].forEach(k=>form[k]=r&&Array.isArray(r[k])?[...r[k]]:[]);
   ['brot','selbst'].forEach(k=>form[k]=r&&r[k]||'');
   document.querySelectorAll('#scoreFields .stars').forEach((st,i)=>{const v=form[SCORES[i][0]]; [...st.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(j+1<=v)));});
@@ -481,11 +509,12 @@ $('dlg').addEventListener('keydown',e=>{ if(e.key==='Escape') closeRate(); });
 let saving=false;
 $('rate').addEventListener('submit',async e=>{
   e.preventDefault(); const msg=$('rateMsg');
-  if(SCORES.some(([k])=>!form[k])){ msg.textContent='Bitte gib für Fleisch, Brot, Sauce und Preis-Leistung je 1 bis 5 Punkte.'; return; }
+  if(SCORES.some(([k])=>!form[k])){ msg.textContent='Bitte gib für Fleisch, Brot, Sauce und Preis-Leistung je 1 bis 10 Punkte.'; return; }
+  const xs=xRead(); if(xs.some(o=>!o.n&&o.v)){ msg.textContent='Bitte schreib bei Sonstiges dazu, was du bewertest.'; return; } if(xs.some(o=>o.n&&!o.v)){ msg.textContent='Bitte gib bei Sonstiges noch 1 bis 10 Punkte.'; return; }
   if(!db||!uid){ msg.textContent='Speichern ist hier gerade nicht möglich. Bitte lade die Seite neu.'; return; }
   if(!myDocReady){ msg.textContent='Einen Moment, die Daten laden noch.'; return; }
   if(saving) return; saving=true; $('sendBtn').disabled=true; msg.textContent='Wird gespeichert…';
-  const r={f:form.f,b:form.b,s:form.s,p:form.p,art:form.art||[],brot:form.brot||'',selbst:form.selbst||'',extras:form.extras||[],text:$('txt').value.trim().slice(0,280),at:Date.now()};
+  const r={v:2,x:xs.filter(o=>o.n&&o.v),f:form.f,b:form.b,s:form.s,p:form.p,art:form.art||[],brot:form.brot||'',selbst:form.selbst||'',extras:form.extras||[],text:$('txt').value.trim().slice(0,280),at:Date.now()};
   const shops=Object.assign({},(myDoc&&myDoc.shops)||{}); shops[rateId]=r;
   try{ await db.doc('ratings/'+uid).set({shops}); myDoc={shops}; msg.textContent=''; closeRate(); select(rateId,false); }
   catch(err){ msg.textContent='Das hat nicht geklappt. Vielleicht fehlt dir die Berechtigung zum Bewerten.'; }
