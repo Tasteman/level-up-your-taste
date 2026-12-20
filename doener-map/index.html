@@ -154,9 +154,9 @@ footer{border-top:1px solid #222;padding:20px 0 40px;color:#8f897f;font-size:13p
 <details class="legend" open><summary>Legende</summary>
 <div><span class="dot" style="background:#ff4d3d;box-shadow:0 0 0 2px #111"></span>Level-Laden aus der Serie</div>
 <div><span class="dot" style="background:#fff;box-shadow:0 0 0 2px #111"></span>Vom Tasteman getestet</div>
-<div><span class="dot" style="background:var(--gold)"></span>Von Fans aufgedeckt</div>
+<div><span class="dot" style="background:var(--gold)"></span>Von Fans bewertet</div>
 <div><span class="dot" style="background:#9aa0a4"></span>Noch im Nebel</div>
-<div><span class="dot" style="background:#4fd1b5"></span>Von Fans eingetragen</details>
+<div><span class="dot" style="background:#4fd1b5"></span>Neuer Laden, von Fans hinzugefügt</div></details>
 </div>
 </div>
 <p class="muted" style="margin-top:10px">Mit einem Finger verschieben, mit zwei Fingern zoomen. Tipp auf einen Punkt, um den Laden zu sehen. Jeder entdeckte Laden lichtet den Nebel im Umkreis von 30 km.</p>
@@ -404,7 +404,7 @@ function search(){
   if(q.length<2) return;
   const hits=SHOPS.filter(s=>q.split(/\s+/).every(w=>s._q.includes(w))).slice(0,40);
   if(!hits.length){ ul.appendChild(el('li',{class:'muted',text:'Nichts gefunden. Unten kannst du den Laden vorschlagen.'})); return; }
-  hits.forEach(s=>{ const rev=isRevealed(s); const b=el('button',{type:'button'},el('span',null,el('strong',{text:s.name}),el('br'),el('small',{text:[s.addr,s.ort].filter(Boolean).join(', ')})),el('span',{class:'tag '+(s.boss?'boss':s.fan?'fan':rev?'on':'fog'),text:s.boss?'Level-Laden':s.fan?'Neu eingetragen':rev?'Aufgedeckt':'Im Nebel'})); b.addEventListener('click',()=>select(s.id,true)); ul.appendChild(el('li',null,b)); });
+  hits.forEach(s=>{ const rev=isRevealed(s); const b=el('button',{type:'button'},el('span',null,el('strong',{text:s.name}),el('br'),el('small',{text:[s.addr,s.ort].filter(Boolean).join(', ')})),el('span',{class:'tag '+(s.boss?'boss':s.fan?'fan':rev?'on':'fog'),text:s.boss?'Level-Laden':s.fan?'Von Fans hinzugefügt':rev?'Aufgedeckt':'Im Nebel'})); b.addEventListener('click',()=>select(s.id,true)); ul.appendChild(el('li',null,b)); });
 }
 $('q').addEventListener('input',search);
 
@@ -428,7 +428,7 @@ function select(id,center){
   if(s.boss) tags.appendChild(el('span',{class:'tag boss',text:s.boss}));
   if(a) tags.appendChild(el('span',{class:'tag on',text:'LVL '+levelOf(a.n)+' auf der Döner-Map'}));
   if(TM[s.id]) tags.appendChild(el('span',{class:'tag tm',text:'Tasteman getestet'}));
-  if(s.fan) tags.appendChild(el('span',{class:'tag fan',text:'Von Fans eingetragen'}));
+  if(s.fan) tags.appendChild(el('span',{class:'tag fan',text:'Neu von Fans hinzugefügt'}));
   if(!rev) tags.appendChild(el('span',{class:'tag fog',text:'Noch im Nebel'}));
   d.appendChild(tags);
   d.appendChild(el('h2',{text:s.name,style:'font-size:28px;margin-top:10px'}));
