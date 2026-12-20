@@ -1,0 +1,17 @@
+// Tasteman-Urteile (Skala 1 bis 10). Schlüssel = Laden-ID auf der Döner-Map.
+window.TASTEMAN = {
+  "n3666396333": {
+    datum: "20.12.2026",
+    gesamt: 8.2,
+    noten: [["Fleisch", 9.0], ["Salat", 8.5], ["Sauce", 8.1], ["Brot", 7.0]],
+    fakten: ["Hähnchen-Döner", "Brot selbst gebacken", "Saucen hausgemacht", "Keine Extras"],
+    text: "Hier wird noch selbst gebacken und selbst gemacht, und das schmeckt man. Das Fleisch ist klar das Highlight, der Salat überzeugt auch. Das Brot schmeckt, ist mir aber zu viel und zu kompakt. Ich mag es lieber luftiger. Und insgesamt war es ein bisschen zu viel Sauce. Trotzdem: ein richtig starker Hähnchen-Döner."
+  },
+  "n4393755077": {
+    datum: "20.12.2026",
+    gesamt: 8.9,
+    noten: [["Fleisch", 9.5], ["Extras", 9.2], ["Brot", 8.9], ["Sauce", 8.5], ["Salat", 8.4]],
+    fakten: ["Gemüse-Hähnchen-Döner (Mo bis Do)", "Saucen hausgemacht", "Extra: frittiertes Gemüse", "Limette", "Sumak"],
+    text: "Der Gemüse-Hähnchen-Döner, den es nur montags bis donnerstags gibt, ist ein echter Tipp. Das Fleisch ist überragend, das Brot super, die Saucen selbst gemacht. Das Highlight obendrauf ist das frittierte Gemüse mit Limette und Sumak. Sehr lecker, der Name passt!"
+  }
+};
