@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>QR-Aufsteller – Level up YOUR Taste</title>
+<link href="../fonts/fonts.css" rel="stylesheet">
+<style>
+:root{--gold:#f2a51a;--ink:#f4f1ea;--mute:#b9b3a8}
+*{box-sizing:border-box}
+body{margin:0;background:#0d0d0d;color:var(--ink);font-family:Inter,system-ui,sans-serif}
+.bar{max-width:900px;margin:0 auto;padding:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.bar a{color:var(--gold)}
+.btn{background:var(--gold);color:#111;border:0;border-radius:8px;padding:13px 20px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;min-height:44px}
+select{background:#0f0f0f;color:var(--ink);border:1px solid #3a3a3a;border-radius:8px;padding:10px;font:inherit;min-height:44px}
+.sheet{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;padding:0 20px 40px}
+.card{width:105mm;height:148mm;background:#0d0d0d;border:3px solid var(--gold);border-radius:6mm;padding:9mm 8mm;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;overflow:hidden;color:#fff}
+.card.a5{width:148mm;height:210mm;padding:14mm 12mm}
+.card::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 42%,rgba(242,165,26,.09) 0 6deg,transparent 6deg 16deg);pointer-events:none}
+.card>*{position:relative}
+.brand{font-size:3.2mm;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.brand b{color:#fff}
+h1{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:1.02;margin:4mm 0 0;font-size:9.4mm;letter-spacing:.01em}
+h1 span{color:var(--gold)}
+.qr{background:#fff;border-radius:4mm;padding:3.5mm;margin:5mm 0 4mm;box-shadow:0 0 0 1.2mm var(--gold),0 0 8mm rgba(242,165,26,.45)}
+.qr svg{display:block;width:42mm;height:42mm}
+.card.a5 .qr svg{width:64mm;height:64mm}
+.card.a5 h1{font-size:13.5mm}
+.slogan{font-family:Anton,Impact,sans-serif;font-size:7.2mm;letter-spacing:.06em;color:var(--gold);text-shadow:0 0 4mm rgba(242,165,26,.5)}
+.card.a5 .slogan{font-size:10mm}
+.sub{font-size:3.6mm;line-height:1.4;color:#e8e3da;margin-top:2.5mm;max-width:80mm}
+.card.a5 .sub{font-size:5mm;max-width:115mm}
+.shop{margin-top:auto;font-size:3.4mm;color:var(--mute);border-top:1px solid #3a3a3a;padding-top:3mm;width:100%}
+.shop b{display:block;color:#fff;font-size:4.2mm;margin-bottom:.6mm}
+.card.a5 .shop{font-size:4.6mm}.card.a5 .shop b{font-size:6mm}
+.hint{color:var(--mute);font-size:14px;max-width:900px;margin:0 auto;padding:0 20px 20px;line-height:1.5}
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bar,.hint{display:none}
+  .sheet{padding:0;gap:6mm}
+  .card{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="./">← Zur Street-Food-Map</a>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <select id="size" aria-label="Format"><option value="a6">A6 (4 pro Seite)</option><option value="a5">A5 (groß)</option></select>
+    <button class="btn" type="button" id="print">Drucken</button>
+  </div>
+</div>
+<p class="hint" id="hint">Dieser QR-Code führt direkt zur Bewertung dieses Ladens auf der Street-Food-Map. Zum Aufstellen an der Theke oder am Tisch. Tipp: Auf dickem Papier drucken, randlos zuschneiden.</p>
+<div class="sheet" id="sheet"></div>
+<script src="lib/qrcode.js"></script>
+<script src="tasteman.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+'use strict';
+const q = new URLSearchParams(location.search), id = (q.get('laden') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80);
+let shop = null;
+try{
+  const html = fetch('./').then(r => r.text()).then(t => {
+    const m = t.match(/<script id="shopdata" type="application\/json">([\s\S]*?)<\/script>/);
+    const list = m ? JSON.parse(m[1]) : [];
+    Object.entries(window.TASTEMAN || {}).forEach(([k, v]) => { if(v.laden) list.push(Object.assign({ id:k }, v.laden)); });
+    shop = list.find(s => s.id === id) || null;
+    const C = window.LEVELUP_CONFIG || {};
+    if(!shop && id && C.SUPABASE_URL){
+      return fetch(C.SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/shops?select=name,addr,ort&id=eq.' + encodeURIComponent(id), { headers:{ apikey:C.SUPABASE_ANON_KEY, Authorization:'Bearer ' + C.SUPABASE_ANON_KEY } })
+        .then(r => r.ok ? r.json() : []).then(rows => { shop = rows[0] || null; render(); }).catch(render);
+    }
+    render();
+  }).catch(render);
+}catch(e){ render(); }
+function qrSvg(text){
+  const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+  const n = qr.getModuleCount(), cells = [];
+  for(let r = 0; r < n; r++) for(let c = 0; c < n; c++) if(qr.isDark(r, c)) cells.push('M' + c + ' ' + r + 'h1v1h-1z');
+  return '<svg viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" role="img" aria-label="QR-Code zur Bewertungsseite"><path fill="#0d0d0d" d="' + cells.join('') + '"/></svg>';
+}
+function card(size, url){
+  const c = document.createElement('div'); c.className = 'card ' + size;
+  c.innerHTML = '<div class="brand">Level up <b>YOUR</b> Taste</div><h1>Welches <span>Level</span> hat unser Essen?</h1><div class="qr">' + qrSvg(url) + '</div>' +
+    '<div class="slogan">SCAN. TASTE. LEVEL UP.</div><p class="sub">Bewerte dein Gericht und entdecke deinen nächsten Food-Spot.</p><div class="shop"><b></b><span></span></div>';
+  c.querySelector('.shop b').textContent = shop ? shop.name : 'Street-Food-Map';
+  c.querySelector('.shop span').textContent = shop ? [shop.addr, shop.ort].filter(Boolean).join(', ') : 'level-up-your-taste.com';
+  return c;
+}
+function render(){
+  const base = 'https://level-up-your-taste.com/doener-map/';
+  const url = id ? base + '?laden=' + encodeURIComponent(id) + '&bewerten=1' : base;
+  if(id && !shop) document.getElementById('hint').textContent = 'Diesen Laden kennen wir (noch) nicht. Der QR-Code führt zur Street-Food-Map.';
+  document.title = 'QR-Aufsteller' + (shop ? ': ' + shop.name : '') + ' – Level up YOUR Taste';
+  const size = document.getElementById('size').value, sh = document.getElementById('sheet');
+  sh.textContent = '';
+  for(let i = 0; i < (size === 'a6' ? 4 : 1); i++) sh.appendChild(card(size, url));
+}
+document.getElementById('size').addEventListener('change', render);
+document.getElementById('print').addEventListener('click', () => window.print());
+})();
+</script>
+</body>
+</html>

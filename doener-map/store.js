@@ -16,6 +16,19 @@
     if(!r.ok) throw new Error('auth '+r.status);
     return r.json();
   }
+  // Rückkehr aus einer Bestätigungs- oder Passwort-Mail: Sitzung aus der Adresse übernehmen
+  try{
+    var hp = new URLSearchParams((location.hash||'').replace(/^#/,''));
+    if(hp.get('access_token') && hp.get('refresh_token')){
+      var pl = JSON.parse(atob(hp.get('access_token').split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+      saveSession({ access_token:hp.get('access_token'), refresh_token:hp.get('refresh_token'), expires_at:Math.floor(Date.now()/1000)+(+hp.get('expires_in')||3600), uid:pl.sub });
+      try{ sessionStorage.setItem('levelup_auth_type', hp.get('type')||'login'); }catch(e){}
+      history.replaceState(null, '', location.pathname+location.search);
+    } else if(hp.get('error_description')){
+      try{ sessionStorage.setItem('levelup_auth_error', hp.get('error_description')); }catch(e){}
+      history.replaceState(null, '', location.pathname+location.search);
+    }
+  }catch(e){}
   var sessionP = null;
   async function session(){
     var s = loadSession();
@@ -33,7 +46,7 @@
     h.Authorization = 'Bearer '+(needAuth ? (await getSession()).access_token : KEY);
     if(method==='POST') h.Prefer = 'resolution=merge-duplicates,return=minimal';
     var r = await fetch(URL_+'/rest/v1/'+path, { method:method, headers:h, body:body?JSON.stringify(body):undefined });
-    if(!r.ok) throw new Error('rest '+r.status);
+    if(!r.ok){ var j=null; try{ j=await r.json(); }catch(e){} throw new Error((j&&j.message)||('rest '+r.status)); }
     return method==='GET' ? r.json() : null;
   }
 
@@ -64,6 +77,8 @@
   };
   var user = { id: async function(){ return (await getSession()).uid; } };
   window.levelupStore = {
-    use: async function(what){ if(!enabled()) return null; return what==='db' ? db : what==='user' ? user : null; }
+    use: async function(what){ if(!enabled()) return null; return what==='db' ? db : what==='user' ? user : null; },
+    // Interne Bausteine für Profile, XP und Admin (rpg.js, admin.js)
+    _: { enabled:enabled, url:URL_, key:KEY, getSession:getSession, loadSession:loadSession, saveSession:saveSession, fromAuth:fromAuth, authPost:authPost, rest:rest }
   };
 })();
