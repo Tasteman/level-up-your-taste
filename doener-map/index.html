@@ -223,6 +223,7 @@ footer{border-top:1px solid #222;padding:20px 0 40px;color:#8f897f;font-size:13p
 (function(){
 'use strict';
 const SHOPS = JSON.parse(document.getElementById('shopdata').textContent);
+Object.entries(window.TASTEMAN||{}).forEach(([id,t])=>{ if(t.laden && !SHOPS.some(s=>s.id===id)) SHOPS.push(Object.assign({id},t.laden)); });
 const LON0=7.8, LAT1=55.1, KX=1000/3.6, KY=KX/Math.cos(54*Math.PI/180);
 const byId = new Map();
 SHOPS.forEach(s=>{ s.x=(s.lon-LON0)*KX; s.y=(LAT1-s.lat)*KY; byId.set(s.id,s); });

@@ -17,8 +17,16 @@ window.TASTEMAN = {
   "n10916463412": {
     datum: "20.12.2026",
     gesamt: 9.3,
-    noten: [["Ezme", 9.8], ["Brot", 9.5], ["Sauce", 8.9], ["Salat", 8.9]],
+    noten: [["Ezme", 9.8], ["Fleisch", 9.5], ["Brot", 9.5], ["Sauce", 8.9], ["Salat", 8.9]],
     fakten: ["Steak-Döner", "Sauerteigbrot", "Saucen hausgemacht", "Ezme mit Limette und Sumak"],
     text: "Der Steak-Döner ist sehr lecker und schön saftig, nicht zu trocken. Dazu Sauerteigbrot, das richtig überzeugt. Ich nehme hier nur die Ezme, die scharfe Gewürzpaste, und die ist mit Limette und Sumak ein Traum. Die Saucen sind selbst gemacht, der Salat passt. Klare Empfehlung!"
+  },
+  "tm-baba-kebab-gaarden": {
+    laden: { name: "BABA Kebab & Pizza", ort: "Kiel", kreis: "Kiel", lat: 54.3110, lon: 10.1467, addr: "Vinetaplatz 5", plz: "24143" },
+    datum: "20.12.2026",
+    gesamt: 9.1,
+    noten: [["Salat", 9.5], ["Fleisch", 8.9], ["Brot", 8.8]],
+    fakten: ["Döner Kebap Spezial mit Steakfleisch", "Sauerteigbrot", "Ohne Sauce, nur Limette und Sumak", "Tomate, Gurke, Zwiebel, Petersilie"],
+    text: "Der Döner Kebap Spezial mit Steakfleisch kommt ganz klassisch: nur Tomaten, Gurken, Zwiebeln und Petersilie, ohne Saucen, dafür mit Limette und Sumak. Das ist Nostalgie pur. So hat man Döner früher am Grill gegessen, bevor Kohl und Saucen dazukamen, die Zitrone und der Sumak steckten im Hirtensalat (Çoban Salatası). Der Salat ist stark, das Fleisch lecker. Die Saucen habe ich nicht probiert."
   }
 };
