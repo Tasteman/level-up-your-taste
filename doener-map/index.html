@@ -6,6 +6,7 @@
 <title>Döner-Map Schleswig-Holstein</title>
 <link href="../fonts/fonts.css" rel="stylesheet">
 <link href="lib/leaflet.css" rel="stylesheet">
+<link href="lib/MarkerCluster.css" rel="stylesheet">
 <style>
 :root{--bg:#0d0d0d;--card:#171717;--line:#2b2b2b;--ink:#f4f1ea;--mute:#b9b3a8;--gold:#f2a51a;--gold2:#ffc04d}
 *{box-sizing:border-box}
@@ -59,6 +60,7 @@ main.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);g
 .pin{box-sizing:border-box;width:100%;height:100%;border-radius:50%;border:2px solid #10222b;display:flex;align-items:center;justify-content:center;font:900 13px/1 system-ui,-apple-system,'Segoe UI',sans-serif;color:#111;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:pointer}
 .pin.sel{border:3px solid #fff;box-shadow:0 0 0 3px #111,0 2px 8px rgba(0,0,0,.6)}
 .pin-L{background:#ff3ea5}.pin-T{background:#ffd400}.pin-F{background:#9b5cff;color:#fff}.pin-N{background:#4fd1b5}
+.cl{box-sizing:border-box;width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 14px/1 system-ui,-apple-system,'Segoe UI',sans-serif;color:#111;border:3px solid #10222b;box-shadow:0 0 0 4px rgba(255,255,255,.55),0 2px 6px rgba(0,0,0,.5);cursor:pointer}
 .ldot{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:900 11px/1 system-ui,sans-serif;color:#111;border:1.5px solid #10222b;flex:none}
 .side{display:flex;flex-direction:column;gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
@@ -233,6 +235,7 @@ footer{border-top:1px solid #222;padding:20px 0 40px;color:#8f897f;font-size:13p
 </div>
 
 <script src="lib/leaflet.js"></script>
+<script src="lib/leaflet.markercluster.js"></script>
 <script src="tasteman.js"></script>
 <script src="config.js"></script>
 <script src="store.js"></script>
@@ -344,7 +347,11 @@ const FogLayer=L.Layer.extend({
 const fog=new FogLayer().addTo(map);
 
 // ---------- pins ----------
+const PINCOL={L:'#ff3ea5',T:'#ffd400',F:'#9b5cff',N:'#4fd1b5'};
 let pinLayer=L.layerGroup().addTo(map);
+const clusterLayer=L.markerClusterGroup({maxClusterRadius:44,spiderfyOnMaxZoom:true,showCoverageOnHover:false,zoomToBoundsOnClick:true,spiderfyDistanceMultiplier:1.6,
+  iconCreateFunction:c=>{ const ms=c.getAllChildMarkers(); const best=['L','T','N','F'].find(k=>ms.some(m=>m._k===k))||'F'; const n=ms.length; const z=n<10?34:n<50?40:46;
+    return L.divIcon({className:'',html:'<div class="cl" style="background:'+PINCOL[best]+(best==='F'?';color:#fff':'')+'">'+n+'</div>',iconSize:[z,z],iconAnchor:[z/2,z/2]}); }}).addTo(map);
 function pinKind(s){
   if(s.boss) return 'L'; if(TM[s.id]) return 'T'; if(s.fan) return 'N'; if(isRevealed(s)) return 'F'; return '';
 }
@@ -357,12 +364,13 @@ function pinStyle(s,sel){
   return {renderer:shopR,fillColor:'#6f7a84',radius:sel?6:3.2,fillOpacity:sel?1:0.5,stroke:!!sel,color:'#f2a51a',weight:sel?4:2};
 }
 function buildPins(){
-  pinLayer.clearLayers(); nodes.clear();
+  pinLayer.clearLayers(); clusterLayer.clearLayers(); nodes.clear(); const clustered=[];
   const rank={'':0,F:1,N:2,T:3,L:4};
   const order=[...SHOPS].sort((a,b)=>rank[pinKind(a)]-rank[pinKind(b)]);
   order.forEach(s=>{ const k=pinKind(s), sel=s.id===selected;
     const mk=k?L.marker([s.lat,s.lon],{icon:pinIcon(s,sel),zIndexOffset:rank[k]*100+(sel?1000:0),keyboard:false,title:s.name}):L.circleMarker([s.lat,s.lon],pinStyle(s,sel));
-    mk._k=k; mk.on('click',e=>{ L.DomEvent.stop(e); if(placing) return; select(s.id,false); showPop(s); }); mk.addTo(pinLayer); nodes.set(s.id,mk); });
+    mk._k=k; mk.on('click',e=>{ L.DomEvent.stop(e); if(placing) return; select(s.id,false); showPop(s); }); if(k) clustered.push(mk); else mk.addTo(pinLayer); nodes.set(s.id,mk); });
+  clusterLayer.addLayers(clustered);
   fog.redraw();
 }
 function scalePins(){}
@@ -381,7 +389,9 @@ function showPop(s){
   box.appendChild(b);
   L.popup({closeButton:true,autoPanPadding:[20,20],offset:[0,-4]}).setLatLng([s.lat,s.lon]).setContent(box).openOn(map);
 }
-function centerOn(s){ map.setView([s.lat,s.lon],Math.max(map.getZoom(),11),{animate:true}); }
+function centerOn(s,done){ const mk=nodes.get(s.id);
+  if(mk&&mk._k&&clusterLayer.hasLayer(mk)){ clusterLayer.zoomToShowLayer(mk,()=>{ map.panTo([s.lat,s.lon]); if(done) done(); }); return; }
+  map.setView([s.lat,s.lon],Math.max(map.getZoom(),11),{animate:true}); if(done) done(); }
 $('zin').addEventListener('click',()=>map.zoomIn());
 $('zout').addEventListener('click',()=>map.zoomOut());
 $('zreset').addEventListener('click',()=>map.fitBounds(SH_BOUNDS,{padding:[8,8]}));
@@ -432,7 +442,7 @@ function tmBox(t){
   return box;
 }
 function select(id,center){
-  selected=id; const s=byId.get(id); if(center){ centerOn(s); showPop(s); } markSelected();
+  selected=id; const s=byId.get(id); if(center){ centerOn(s,()=>showPop(s)); } markSelected();
   const a=agg(id); const rev=isRevealed(s); const d=$('detail'); d.textContent='';
   const tags=el('div',{class:'row'});
   if(s.boss) tags.appendChild(el('span',{class:'tag boss',text:s.boss}));
