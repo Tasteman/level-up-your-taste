@@ -56,6 +56,10 @@ main.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);g
 .legend{position:absolute;left:12px;bottom:12px;z-index:800;background:rgba(13,13,13,.88);border:1px solid #333;border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--mute);display:flex;flex-direction:column;gap:6px}
 .legend div{display:flex;align-items:center;gap:8px}
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.pin{box-sizing:border-box;width:100%;height:100%;border-radius:50%;border:2px solid #10222b;display:flex;align-items:center;justify-content:center;font:900 13px/1 system-ui,-apple-system,'Segoe UI',sans-serif;color:#111;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:pointer}
+.pin.sel{border:3px solid #fff;box-shadow:0 0 0 3px #111,0 2px 8px rgba(0,0,0,.6)}
+.pin-L{background:#ff3ea5}.pin-T{background:#ffd400}.pin-F{background:#9b5cff;color:#fff}.pin-N{background:#4fd1b5}
+.ldot{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:900 11px/1 system-ui,sans-serif;color:#111;border:1.5px solid #10222b;flex:none}
 .side{display:flex;flex-direction:column;gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 label.lbl{font-size:13px;font-weight:700;color:var(--mute);display:block;margin-bottom:6px}
@@ -152,11 +156,11 @@ footer{border-top:1px solid #222;padding:20px 0 40px;color:#8f897f;font-size:13p
 <div id="map" role="region" aria-label="Karte von Schleswig-Holstein mit Dönerläden. Aufgedeckte Läden lichten den Nebel. Läden findest du auch über die Suche."></div>
 <div class="zoom"><button type="button" id="zin" aria-label="Hineinzoomen">+</button><button type="button" id="zout" aria-label="Herauszoomen">−</button><button type="button" id="zreset" aria-label="Ganze Karte zeigen" style="font-size:14px">⤢</button></div>
 <details class="legend" open><summary>Legende</summary>
-<div><span class="dot" style="background:#ff4d3d;box-shadow:0 0 0 2px #111"></span>Level-Laden aus der Serie</div>
-<div><span class="dot" style="background:#fff;box-shadow:0 0 0 2px #111"></span>Vom Tasteman getestet</div>
-<div><span class="dot" style="background:var(--gold)"></span>Von Fans bewertet</div>
-<div><span class="dot" style="background:#9aa0a4"></span>Noch im Nebel</div>
-<div><span class="dot" style="background:#4fd1b5"></span>Neuer Laden, von Fans hinzugefügt</div></details>
+<div><span class="ldot" style="background:#ff3ea5">L</span>Level-Laden aus der Serie</div>
+<div><span class="ldot" style="background:#ffd400">T</span>Vom Tasteman getestet</div>
+<div><span class="ldot" style="background:#9b5cff;color:#fff">F</span>Von Fans bewertet</div>
+<div><span class="ldot" style="background:#4fd1b5">N</span>Neuer Laden, von Fans hinzugefügt</div>
+<div><span class="dot" style="background:#9aa0a4"></span>Noch im Nebel</div></details>
 </div>
 </div>
 <p class="muted" style="margin-top:10px">Mit einem Finger verschieben, mit zwei Fingern zoomen. Tipp auf einen Punkt, um den Laden zu sehen. Jeder entdeckte Laden lichtet den Nebel im Umkreis von 30 km.</p>
@@ -341,24 +345,30 @@ const fog=new FogLayer().addTo(map);
 
 // ---------- pins ----------
 let pinLayer=L.layerGroup().addTo(map);
+function pinKind(s){
+  if(s.boss) return 'L'; if(TM[s.id]) return 'T'; if(s.fan) return 'N'; if(isRevealed(s)) return 'F'; return '';
+}
+function pinSize(s,k){ const lvl=levelOf((ratings.get(s.id)||[]).length); return k==='L'?28:k==='T'?26:k==='N'?22:20+lvl*2; }
+function pinIcon(s,sel){
+  const k=pinKind(s), z=pinSize(s,k);
+  return L.divIcon({className:'',html:'<div class="pin pin-'+k+(sel?' sel':'')+'">'+k+'</div>',iconSize:[z,z],iconAnchor:[z/2,z/2],popupAnchor:[0,-z/2]});
+}
 function pinStyle(s,sel){
-  const rev=isRevealed(s), lvl=levelOf((ratings.get(s.id)||[]).length);
-  let o;
-  if(s.boss) o={fillColor:'#ff4d3d',radius:9};
-  else if(TM[s.id]) o={fillColor:'#ffffff',radius:8};
-  else if(s.fan) o={fillColor:'#4fd1b5',radius:6.5};
-  else if(rev) o={fillColor:'#f2a51a',radius:6+lvl};
-  else o={fillColor:'#6f7a84',radius:3.2,fillOpacity:0.5,stroke:false};
-  return Object.assign({renderer:shopR,color:sel?'#f2a51a':'#10222b',weight:sel?4:2,fillOpacity:1,stroke:true},o,sel?{radius:(o.radius||5)+3,stroke:true,fillOpacity:1}:{});
+  return {renderer:shopR,fillColor:'#6f7a84',radius:sel?6:3.2,fillOpacity:sel?1:0.5,stroke:!!sel,color:'#f2a51a',weight:sel?4:2};
 }
 function buildPins(){
   pinLayer.clearLayers(); nodes.clear();
-  const order=[...SHOPS].sort((a,b)=>(isRevealed(a)?1:0)-(isRevealed(b)?1:0));
-  order.forEach(s=>{ const mk=L.circleMarker([s.lat,s.lon],pinStyle(s,s.id===selected)); mk.on('click',e=>{ L.DomEvent.stop(e); if(placing) return; select(s.id,false); showPop(s); }); mk.addTo(pinLayer); nodes.set(s.id,mk); });
+  const rank={'':0,F:1,N:2,T:3,L:4};
+  const order=[...SHOPS].sort((a,b)=>rank[pinKind(a)]-rank[pinKind(b)]);
+  order.forEach(s=>{ const k=pinKind(s), sel=s.id===selected;
+    const mk=k?L.marker([s.lat,s.lon],{icon:pinIcon(s,sel),zIndexOffset:rank[k]*100+(sel?1000:0),keyboard:false,title:s.name}):L.circleMarker([s.lat,s.lon],pinStyle(s,sel));
+    mk._k=k; mk.on('click',e=>{ L.DomEvent.stop(e); if(placing) return; select(s.id,false); showPop(s); }); mk.addTo(pinLayer); nodes.set(s.id,mk); });
   fog.redraw();
 }
 function scalePins(){}
-function markSelected(){ nodes.forEach((mk,id)=>{ const s=byId.get(id); mk.setStyle(pinStyle(s,id===selected)); mk.setRadius(pinStyle(s,id===selected).radius); if(id===selected) mk.bringToFront(); }); }
+function markSelected(){ const rank={'':0,F:1,N:2,T:3,L:4}; nodes.forEach((mk,id)=>{ const s=byId.get(id), sel=id===selected;
+  if(mk._k){ mk.setIcon(pinIcon(s,sel)); mk.setZIndexOffset(rank[mk._k]*100+(sel?1000:0)); }
+  else { mk.setStyle(pinStyle(s,sel)); mk.setRadius(pinStyle(s,sel).radius); if(sel) mk.bringToFront(); } }); }
 function showPop(s){
   const box=el('div',{class:'pop'});
   box.appendChild(el('strong',{text:s.name}));
