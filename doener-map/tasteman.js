@@ -28,5 +28,13 @@ window.TASTEMAN = {
     noten: [["Salat", 9.5], ["Fleisch", 8.9], ["Brot", 8.8]],
     fakten: ["Döner Kebap Spezial mit Steakfleisch", "Sauerteigbrot", "Ohne Sauce, nur Limette und Sumak", "Tomate, Gurke, Zwiebel, Petersilie"],
     text: "Der Döner Kebap Spezial mit Steakfleisch kommt ganz klassisch: nur Tomaten, Gurken, Zwiebeln und Petersilie, ohne Saucen, dafür mit Limette und Sumak. Das ist Nostalgie pur. So hat man Döner früher am Grill gegessen, bevor Kohl und Saucen dazukamen, die Zitrone und der Sumak steckten im Hirtensalat (Çoban Salatası). Der Salat ist stark, das Fleisch lecker. Die Saucen habe ich nicht probiert."
+  },
+  "tm-kasap-murat-gaarden": {
+    laden: { name: "Kasap Murat (Metzgerei)", ort: "Kiel", kreis: "Kiel", lat: 54.3136, lon: 10.1475, addr: "Elisabethstraße 40", plz: "24143" },
+    datum: "20.12.2026",
+    gesamt: 8.8,
+    noten: [["Fleisch", 9.6], ["Brot", 9.2], ["Salat", 8.6], ["Sauce", 7.8]],
+    fakten: ["Selbst gesteckter Steak-Döner", "Metzgerei, Döner meist nur Do bis Sa", "Sauce mit Aubergine", "Sumak und Limette"],
+    text: "Kasap Murat ist eine Metzgerei, die selbst gesteckten Steak-Döner anbietet, meistens nur donnerstags bis samstags. Das merkt man am Fleisch: top! Auch das Brot ist richtig gut. Die Sauce mit Aubergine ist nicht so mein Fall, manche lieben sie. Ich habe sie weggelassen, denn ich mag lieber eine scharfe Sauce, und die gibt es hier nicht. Mit Sumak und Limette trotzdem ein stabiler Döner."
   }
 };
