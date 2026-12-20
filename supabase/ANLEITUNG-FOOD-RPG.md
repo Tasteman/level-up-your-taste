@@ -7,6 +7,7 @@ Die Street-Food-Map läuft auch ohne diese Schritte weiter wie bisher. Profile, 
 1. In Supabase dein Projekt öffnen, links **SQL Editor**, dann **New query**.
 2. Den kompletten Inhalt von `rpg-01-schema.sql` einfügen und auf **Run** klicken.
 3. Neue Query, den kompletten Inhalt von `rpg-02-shops.sql` einfügen, **Run**.
+4. Neue Query, den kompletten Inhalt von `rpg-03-namen.sql` einfügen, **Run** (erlaubt Namen mit Leerzeichen und Umlauten; ändert keine Daten).
    Am Ende steht eine kleine Tabelle: Anzahl Läden, übernommene Bewertungen, gesicherte Einträge.
 
 Was dabei passiert:

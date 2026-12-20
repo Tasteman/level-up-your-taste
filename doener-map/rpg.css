@@ -170,3 +170,11 @@ a.linkbtn{display:inline-flex;align-items:center}
 
 @media (prefers-reduced-motion: reduce){.lvlup-rays,.lvlup-sparks{display:none}.rpg-xp i::after{display:none}}
 .rpg-form span.lbl{font-size:13px;font-weight:700;color:var(--mute);display:block;margin-bottom:6px}
+/* Profil: Umschalter Neu/Anmelden und Datenschutz-Häkchen */
+.rpg-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#0f0f0f;border:1px solid #333;border-radius:10px;padding:4px;margin-bottom:14px}
+.rpg-seg button{min-height:44px;border:0;border-radius:7px;background:none;color:var(--mute);font:inherit;font-weight:800;cursor:pointer}
+.rpg-seg button[aria-selected=true]{background:var(--gold);color:#111}
+.rpg-seg button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.rpg-consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;cursor:pointer}
+.rpg-consent input{width:22px;height:22px;flex:0 0 22px;margin-top:1px;accent-color:var(--gold)}
+.rpg-consent a{color:var(--gold)}

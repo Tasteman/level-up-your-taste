@@ -54,7 +54,9 @@ const ERR = {
   'rpg:invalid':'Da stimmt etwas mit den Angaben nicht. Bitte prüf sie noch einmal.',
   'rpg:banned':'Dieses Konto ist gesperrt. Schreib uns, falls das ein Irrtum ist.',
   'rpg:username_taken':'Dieser Name ist schon vergeben.',
-  'rpg:username_invalid':'Der Name darf 3 bis 20 Zeichen haben: Buchstaben, Zahlen, Punkt, Minus oder Unterstrich.',
+  'rpg:username_invalid':'Der Name darf 3 bis 20 Zeichen haben: Buchstaben, Zahlen, Leerzeichen, Punkt, Minus oder Unterstrich.',
+  'rpg:username_blocked':'Dieser Name ist leider nicht erlaubt. Bitte nimm einen anderen.',
+  'rpg:privacy':'Bitte bestätige kurz die Datenschutzerklärung.',
   'rpg:not_registered':'Bitte melde dich zuerst an.',
   'rpg:not_signed_in':'Bitte lade die Seite neu.'
 };
@@ -193,12 +195,22 @@ async function restAs(token, method, path, body){
   if(!r.ok) throw new Error('rest ' + r.status);
   return method === 'GET' ? r.json() : null;
 }
+// gleiche Regel wie in der Datenbank: 3 bis 20 Zeichen, Leerzeichen nur zwischen Wörtern
+const NAME_RE = /^[A-Za-z0-9ÄÖÜäöüß_.-](?:[A-Za-z0-9ÄÖÜäöüß_. -]{1,18})[A-Za-z0-9ÄÖÜäöüß_.-]$/;
+function nameProblem(n){
+  n = String(n || '').trim().replace(/\s+/g, ' ');
+  if(!NAME_RE.test(n)) return 'rpg:username_invalid';
+  if(/admin|tasteman|levelup|moderator/i.test(n.replace(/[\s_.-]/g, ''))) return 'rpg:username_blocked';
+  return null;
+}
 async function register(email, password, username, avatar){
+  username = String(username || '').trim().replace(/\s+/g, ' ');
+  const bad = nameProblem(username); if(bad) throw new Error(bad);
   const free = await rpc('rpg_username_free', { p_username: username });
   if(!free) throw new Error('rpg:username_taken');
   const s = await session();
   try{
-    await fetchJSON('/auth/v1/user', { method:'PUT', body: JSON.stringify({ email, password }) }, s.access_token);
+    await fetchJSON('/auth/v1/user', { method:'PUT', body: JSON.stringify({ email, password, data:{ privacy_accepted_at: new Date().toISOString(), privacy_version: '2026-12' } }) }, s.access_token);
   }catch(e){
     if(e.code === 'email_exists' || /already/i.test(e.message)) { const x = new Error('Diese E-Mail hat schon ein Konto. Melde dich einfach an.'); x.exists = true; throw x; }
     if(e.code === 'weak_password' || /password/i.test(e.message)) throw new Error('Das Passwort ist zu schwach. Nimm mindestens 8 Zeichen.');
@@ -244,6 +256,10 @@ async function logout(){
 function authForm(body, mode, close){
   body.textContent = '';
   const pend = ME && ME.xp ? ME.xp : 0;
+  body.appendChild(h('div', { class:'rpg-seg', role:'tablist', 'aria-label':'Profil' },
+    h('button', { type:'button', role:'tab', 'aria-selected':String(mode !== 'login'), onclick:() => mode === 'login' && authForm(body, 'register', close) }, 'Neues Profil'),
+    h('button', { type:'button', role:'tab', 'aria-selected':String(mode === 'login'), onclick:() => mode !== 'login' && authForm(body, 'login', close) }, 'Anmelden')));
+  if(mode === 'login') body.appendChild(h('p', { class:'muted', style:{ marginBottom:'6px' } }, 'Willkommen zurück! Melde dich mit deiner E-Mail und deinem Passwort an.'));
   if(mode !== 'login'){
     body.appendChild(h('div', { class:'rpg-benefits' },
       h('p', { class:'muted' }, 'Kostenlos und freiwillig. Bewerten geht weiterhin auch ohne Konto.'),
@@ -260,10 +276,14 @@ function authForm(body, mode, close){
     const b = h('button', { type:'button', role:'radio', 'aria-checked': String(k === avatar), 'aria-label':k, onclick:() => { avatar = k; [...avs.children].forEach(c => c.setAttribute('aria-checked', String(c === b))); } }, AVATARS[k]);
     return b; }));
   const btn = h('button', { class:'btn', type:'submit' }, mode === 'login' ? 'Anmelden' : 'Profil anlegen');
+  const consent = h('input', { type:'checkbox', id:'rpgPrivacy' });
+  const consentRow = mode === 'login' ? null : h('label', { class:'rpg-consent', for:'rpgPrivacy' }, consent,
+    h('span', null, 'Ich habe die ', h('a', { href:'../datenschutz/', target:'_blank', rel:'noopener' }, 'Datenschutzerklärung'), ' gelesen und bin damit einverstanden, dass mein Profil (Name, Avatar, Level, Erfolge) öffentlich angezeigt wird.'));
   const form = h('form', { class:'rpg-form', onsubmit: async e => {
     e.preventDefault(); if(btn.disabled) return; btn.disabled = true; msg.textContent = 'Einen Moment …';
     try{
       if(mode === 'login'){ await login(email.value.trim(), pw.value); return; }
+      if(!consent.checked) throw new Error('rpg:privacy');
       const res = await register(email.value.trim(), pw.value, name.value.trim(), avatar);
       if(res === 'confirm'){ msg.textContent = 'Fast geschafft: Wir haben dir eine E-Mail geschickt. Tipp auf den Link darin, dann geht es hier weiter.'; return; }
       close(); await loadMe(true); openProfile();
@@ -274,7 +294,9 @@ function authForm(body, mode, close){
       h('p', { class:'muted', style:{ fontSize:'13px', marginTop:'4px' } }, 'Öffentlich sichtbar. 3 bis 20 Zeichen, keine echten Namen nötig.')),
     mode === 'login' ? null : h('div', null, h('span', { class:'lbl' }, 'Avatar'), avs),
     h('div', null, h('label', { class:'lbl', for:'rpgMail' }, 'E-Mail'), email, mode === 'login' ? null : h('p', { class:'muted', style:{ fontSize:'13px', marginTop:'4px' } }, 'Nur zum Anmelden. Nie öffentlich.')),
-    h('div', null, h('label', { class:'lbl', for:'rpgPw' }, 'Passwort'), pw),
+    h('div', null, h('label', { class:'lbl', for:'rpgPw' }, 'Passwort'), pw,
+      mode === 'login' ? null : h('p', { class:'muted', style:{ fontSize:'13px', marginTop:'4px' } }, 'Mindestens 8 Zeichen.')),
+    consentRow,
     h('div', { class:'row' }, btn,
       mode === 'login' ? h('button', { type:'button', class:'linkbtn', onclick: async () => {
         if(!email.value.trim()){ msg.textContent = 'Gib oben deine E-Mail ein, dann schicken wir dir einen Link.'; return; }
@@ -283,7 +305,7 @@ function authForm(body, mode, close){
     msg,
     h('p', { class:'muted', style:{ fontSize:'13px' } }, mode === 'login' ? 'Noch kein Profil? ' : 'Schon ein Profil? ',
       h('button', { type:'button', class:'linkbtn', onclick:() => authForm(body, mode === 'login' ? 'register' : 'login', close) }, mode === 'login' ? 'Kostenlos anlegen' : 'Anmelden')),
-    h('p', { class:'muted', style:{ fontSize:'12px' } }, 'Mit dem Profil gelten unsere ', h('a', { href:'../datenschutz/' }, 'Datenschutzhinweise'), '.'));
+    mode === 'login' ? h('p', { class:'muted', style:{ fontSize:'12px' } }, 'Es gilt unsere ', h('a', { href:'../datenschutz/', target:'_blank', rel:'noopener' }, 'Datenschutzerklärung'), '.') : null);
   if(mode !== 'login') name.required = true;
   body.appendChild(form);
 }
@@ -437,7 +459,7 @@ function renderChip(){
     chip.append(avatarEl(ME.profile.avatar), h('span', { class:'rpg-chip-t' }, h('b', null, ME.profile.username), h('small', null, 'LVL ' + li.level + ' · ' + fmt(ME.xp) + ' XP'), xpBar(ME.xp, li, 'mini')));
     chip.setAttribute('aria-label', 'Mein Profil: ' + ME.profile.username + ', Level ' + li.level);
   } else {
-    chip.append(h('span', { class:'av' }, '⚔️'), h('span', { class:'rpg-chip-t' }, h('b', null, 'Profil anlegen'), h('small', null, ME && ME.xp ? fmt(ME.xp) + ' XP warten auf dich' : 'XP sammeln · Level aufsteigen')));
+    chip.append(h('span', { class:'av' }, '⚔️'), h('span', { class:'rpg-chip-t' }, h('b', null, 'Profil anlegen'), h('small', null, ME && ME.xp ? fmt(ME.xp) + ' XP warten auf dich' : 'oder anmelden')));
     chip.setAttribute('aria-label', 'Kostenloses Profil anlegen');
   }
 }

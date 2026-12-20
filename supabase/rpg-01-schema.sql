@@ -86,7 +86,7 @@ create index if not exists shops_added_by_idx on public.shops(added_by);
 -- ---------- 4. Profile, Level, XP ----------
 create table if not exists public.profiles(
   id uuid primary key references auth.users(id) on delete cascade,
-  username text not null check (username ~ '^[A-Za-z0-9_.-]{3,20}$'),
+  username text not null check (char_length(username) between 3 and 20),
   avatar text not null default 'knight' check (avatar ~ '^[a-z0-9_-]{1,20}$'),
   xp int not null default 0,
   level int not null default 1,
@@ -598,15 +598,31 @@ begin
   return res;
 end $$;
 
+-- Namensregel der Tabelle an die neue Regel anpassen (Leerzeichen und Umlaute)
+do $$ declare c text; begin
+  for c in select conname from pg_constraint where conrelid = 'public.profiles'::regclass and contype = 'c' and pg_get_constraintdef(oid) like '%username%' loop
+    execute format('alter table public.profiles drop constraint %I', c);
+  end loop;
+  alter table public.profiles add constraint profiles_username_check check (char_length(username) between 3 and 20);
+end $$;
+
+-- Namen: 3 bis 20 Zeichen, Buchstaben (auch Umlaute), Zahlen, _ . - und einzelne Leerzeichen zwischen Wörtern
+create or replace function public.rpg_username_valid(p_username text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(p_username, '') ~ '^[A-Za-z0-9ÄÖÜäöüß_.-][A-Za-z0-9ÄÖÜäöüß_. -]{1,18}[A-Za-z0-9ÄÖÜäöüß_.-]$'
+     and p_username !~ '  '
+     and public.rpg_text_ok(p_username)
+     and lower(regexp_replace(p_username, '[\s_.-]', '', 'g')) !~ '(admin|tasteman|levelup|moderator)'
+$$;
+
 create or replace function public.rpg_save_profile(p_username text, p_avatar text, p_show_history boolean default false)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare u uuid := auth.uid();
 begin
   if u is null or not public.rpg_is_registered() then raise exception 'rpg:not_registered'; end if;
   if exists (select 1 from public.rpg_bans where user_id = u) then raise exception 'rpg:banned'; end if;
-  p_username := trim(p_username);
-  if p_username !~ '^[A-Za-z0-9_.-]{3,20}$' then raise exception 'rpg:username_invalid'; end if;
-  if not public.rpg_text_ok(p_username) or lower(p_username) ~ '(admin|tasteman|levelup|moderator)' then raise exception 'rpg:username_invalid'; end if;
+  p_username := regexp_replace(trim(p_username), '\s+', ' ', 'g');
+  if not public.rpg_username_valid(p_username) then raise exception 'rpg:username_invalid'; end if;
   if exists (select 1 from public.profiles where lower(username) = lower(p_username) and id <> u) then raise exception 'rpg:username_taken'; end if;
   if coalesce(p_avatar,'') !~ '^[a-z0-9_-]{1,20}$' then p_avatar := 'knight'; end if;
   insert into public.profiles(id, username, avatar, show_history) values (u, p_username, p_avatar, coalesce(p_show_history,false))
@@ -617,9 +633,8 @@ end $$;
 
 create or replace function public.rpg_username_free(p_username text) returns boolean
 language sql stable security definer set search_path = public as $$
-  select trim(p_username) ~ '^[A-Za-z0-9_.-]{3,20}$' and public.rpg_text_ok(p_username)
-     and lower(p_username) !~ '(admin|tasteman|levelup|moderator)'
-     and not exists (select 1 from public.profiles where lower(username) = lower(trim(p_username)))
+  select public.rpg_username_valid(regexp_replace(trim(p_username), '\s+', ' ', 'g'))
+     and not exists (select 1 from public.profiles where lower(username) = lower(regexp_replace(trim(p_username), '\s+', ' ', 'g')))
 $$;
 
 create or replace function public.rpg_public_profile(p_username text) returns jsonb
@@ -706,7 +721,7 @@ grant execute on function public.rpg_save_profile(text,text,boolean), public.rpg
 revoke execute on function public.rpg_award_rating(uuid,public.shops,text,timestamptz), public.rpg_award(uuid,text,text,int,jsonb), public.rpg_eval(uuid), public.rpg_process_rating(uuid,text,jsonb,timestamptz,text),
   public.rpg_check_rate(uuid,text,int,int,int), public.rpg_metric(uuid,text,jsonb,timestamptz,timestamptz), public.rpg_user_stats(uuid),
   public.rpg_uid_registered(uuid), public.rpg_setting(text), public.rpg_xp_value(text), public.rpg_limit(text), public.rpg_ip_hash(),
-  public.rpg_validate_rating(text,jsonb), public.rpg_text_ok(text), public.rpg_on_docs()
+  public.rpg_validate_rating(text,jsonb), public.rpg_text_ok(text), public.rpg_username_valid(text), public.rpg_on_docs()
   from public, anon, authenticated;
 
 -- ---------- 12. Admin-Funktionen ----------
