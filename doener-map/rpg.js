@@ -623,6 +623,7 @@ function filterCount(){ return FIL.art.size + FIL.brot.size + (FIL.selbst ? 1 : 
 function km(a, b, c, d){ const R = 6371, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
 function passFilter(s){
   if(MODE === 'mine' && !myShopIds().has(s.id)) return false;
+  if(MODE === 'tm' && !isTasteman(s)) return false;
   if(!filterCount()) return true;
   for(const v of FIL.art) if(!factSources(s, 'art', v).length) return false;
   for(const v of FIL.brot) if(!factSources(s, 'brot', v).length) return false;
@@ -675,17 +676,34 @@ function buildFilters(){
   setFilLabel();
 }
 
-// ---------- Community Map / My Taste Map ----------
+// ---------- Community Map / My Taste Map / Tasteman Map ----------
+// Community Map: nur Fans decken auf (Fan-Bewertungen und von Fans eingetragene Läden).
+// Level- und Tasteman-Läden bleiben als Punkte sichtbar, lichten dort aber keinen Nebel.
+// Tasteman Map: nur die Level-Läden und die vom Tasteman getesteten Läden.
 let MODE = 'all';
 function myShopIds(){ const d = S.myDoc(); const set = new Set(); if(d && d.shops) Object.keys(d.shops).forEach(k => set.add(k.split('|')[0])); return set; }
-window.SFM_REVEAL = (s, base) => MODE === 'mine' ? myShopIds().has(s.id) : base;
+function isTasteman(s){ return !!(s.boss || S.TM[s.id]); }
+window.SFM_REVEAL = (s, base) => MODE === 'mine' ? myShopIds().has(s.id) : MODE === 'tm' ? isTasteman(s) : !!(s.fan || S.agg(s.id));
 const modeBar = h('div', { class:'rpg-mode', role:'group', 'aria-label':'Kartenansicht' },
   h('button', { type:'button', 'aria-pressed':'true', 'data-m':'all', onclick:() => setMode('all') }, '🌍 Community Map'),
-  h('button', { type:'button', 'aria-pressed':'false', 'data-m':'mine', onclick:() => setMode('mine') }, '🗺️ My Taste Map'));
+  h('button', { type:'button', 'aria-pressed':'false', 'data-m':'mine', onclick:() => setMode('mine') }, '🗺️ My Taste Map'),
+  h('button', { type:'button', 'aria-pressed':'false', 'data-m':'tm', onclick:() => setMode('tm') }, '⭐ Tasteman Map'));
 const myStats = h('div', { class:'card rpg-mystats', hidden:true });
+const tmStats = h('div', { class:'card rpg-mystats', hidden:true });
+function renderTmStats(){
+  tmStats.textContent = '';
+  const lv = S.SHOPS.filter(s => s.boss), tm = S.SHOPS.filter(s => S.TM[s.id] && !s.boss);
+  const item = s => h('li', null, h('button', { type:'button', onclick:() => S.select(s.id, true) }, h('span', null, (s.boss ? '🎬 ' : '⭐ ') + s.name), h('span', { class:'muted' }, s.boss ? s.boss : String(Number(S.TM[s.id].gesamt).toFixed(1)).replace('.', ',') + ' / 10')));
+  tmStats.append(h('div', { class:'eyebrow' }, 'Tasteman Map'), h('h2', { style:{ marginTop:'6px', fontSize:'24px' } }, 'Level- und Test-Orte'),
+    h('p', { class:'muted', style:{ marginTop:'8px', fontSize:'14px' } }, 'Hier siehst du nur die Läden aus der Level-Serie und die, die der Tasteman getestet hat. Die Community Map bleibt davon unberührt.'),
+    lv.length ? h('div', { style:{ marginTop:'12px' } }, h('strong', null, 'Level-Läden (' + lv.length + ')'), h('ol', { class:'rpg-list' }, lv.map(item))) : null,
+    tm.length ? h('div', { style:{ marginTop:'12px' } }, h('strong', null, 'Vom Tasteman getestet (' + tm.length + ')'), h('ol', { class:'rpg-list' }, tm.map(item))) : null,
+    h('p', { style:{ marginTop:'12px', display:'flex', flexWrap:'wrap', gap:'14px' } }, h('a', { href:'../tasteman/' }, 'Alle Tasteman-Urteile →'), h('a', { href:'../level-serie/' }, 'Alle Level-Folgen →')));
+}
 function setMode(m){
   MODE = m; [...modeBar.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
   myStats.hidden = m !== 'mine'; if(m === 'mine') renderMyStats();
+  tmStats.hidden = m !== 'tm'; if(m === 'tm') renderTmStats();
   S.map.closePopup(); S.refresh();
 }
 function renderMyStats(){
@@ -704,8 +722,9 @@ function renderMyStats(){
 {
   const cb = $('catbar');
   if(cb){ const row = h('div', { class:'rpg-toolbar' }, modeBar, filBtn); cb.parentNode.insertBefore(row, cb); cb.parentNode.insertBefore(filPanel, $('mapbox')); }
-  const side = document.querySelector('aside.side'); if(side) side.insertBefore(myStats, side.firstChild);
+  const side = document.querySelector('aside.side'); if(side){ side.insertBefore(myStats, side.firstChild); side.insertBefore(tmStats, side.firstChild); }
   buildFilters();
+  S.refresh(); // Karte und Zähler einmal mit den Regeln für Community/Tasteman neu zeichnen
 }
 
 // ---------- Official Taste Missions ----------
