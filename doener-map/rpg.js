@@ -117,7 +117,48 @@ function badgeSVG(icon, tier, size){
     (tier === 'legend' ? '<path d="M50 4 92 19v33c0 27-18 46-42 54C26 98 8 79 8 52V19z" fill="none" stroke="#ffd27a" stroke-width="2" opacity=".7"/>' : '') + '</svg>';
 }
 const AVATARS = { knight:'⚔️', ninja:'🥷', wizard:'🧙', chef:'👨‍🍳', viking:'🪓', robot:'🤖', dragon:'🐉', wolf:'🐺', lion:'🦁', fox:'🦊', skull:'💀', crown:'👑' };
-const avatarEl = (key, big) => h('span', { class:'av' + (big ? ' big' : ''), 'aria-hidden':'true' }, AVATARS[key] || AVATARS.knight);
+// Neue Comic-Avatare (Bilder in img/avatare). Die alten Emoji-Avatare oben bleiben für bestehende Profile gültig.
+const AV_IMG = [['doenerman','DönerMan'], ['burgerman','BurgerMan'], ['pizzaman','PizzaMan'], ['shawarmaman','ShawarmaMan'], ['chickenman','ChickenMan'],
+  ['curryman','CurryMan'], ['sushiman','SushiMan'], ['breadman','BreadMan'], ['alman','Alman'], ['tasteman','TasteMan']];
+const AV_NAME = Object.fromEntries(AV_IMG);
+const AV_DEFAULT = 'doenerman';
+function avatarEl(key, big){
+  if(AV_NAME[key]) return h('span', { class:'av img' + (big ? ' big' : ''), 'aria-hidden':'true' }, h('img', { src:'img/avatare/' + key + '.webp', alt:'', loading:'lazy', decoding:'async' }));
+  return h('span', { class:'av' + (big ? ' big' : ''), 'aria-hidden':'true' }, AVATARS[key] || AVATARS.knight);
+}
+function avatarPicker(start, onPick){
+  let cur = AV_NAME[start] ? start : AV_DEFAULT;
+  const box = h('div', { class:'rpg-avpick', role:'radiogroup', 'aria-label':'Avatar' }, AV_IMG.map(([k, name]) => {
+    const b = h('button', { type:'button', role:'radio', 'aria-checked':String(k === cur), 'aria-label':name, title:name, onclick:() => { cur = k; [...box.children].forEach(c => c.setAttribute('aria-checked', String(c === b))); if(onPick) onPick(k); } },
+      h('img', { src:'img/avatare/' + k + '.webp', alt:'', loading:'lazy', decoding:'async' }), h('span', null, name));
+    return b; }));
+  box.value = () => cur;
+  return box;
+}
+
+// ---------- Level-Trophäen ----------
+// Level 1–5: Pommes (Bronze bis Diamant), Level 6–10: Döner-Box, Level 11–15: Döner. Ab Level 15 bleibt der Diamant-Döner.
+const TROPHY_TIERS = ['Bronze', 'Silber', 'Gold', 'Platin', 'Diamant'], TROPHY_SETS = ['Pommes', 'Döner-Box', 'Döner'], TROPHY_MAX = 15;
+function trophyOf(level){
+  const n = Math.min(TROPHY_MAX, Math.max(1, parseInt(level, 10) || 1));
+  return { n, src:'img/trophaen/level-' + String(n).padStart(2, '0') + '.webp', name: TROPHY_SETS[Math.floor((n - 1) / 5)] + ' ' + TROPHY_TIERS[(n - 1) % 5] };
+}
+function trophyEl(level, size, cls){
+  const t = trophyOf(level);
+  return h('img', { class:'rpg-trophy' + (cls ? ' ' + cls : ''), src:t.src, alt:'Trophäe ' + t.name, title:'Trophäe: ' + t.name, width:String(size), height:String(size), decoding:'async' });
+}
+function trophyGallery(level){
+  const lv = parseInt(level, 10) || 1, L = CFG.levels || [];
+  const xpFor = n => { const r = L.find(l => l[0] === n); return r ? r[1] : null; };
+  return h('div', null,
+    h('p', { class:'muted', style:{ margin:'2px 0 12px', fontSize:'14px' } }, 'Mit jedem Level bekommst du eine neue Trophäe: erst Pommes, dann die Döner-Box, dann den Döner. Jeweils von Bronze bis Diamant.'),
+    TROPHY_SETS.map((set, si) => h('div', { class:'rpg-trow' }, h('div', { class:'eyebrow', style:{ color:'var(--mute)', margin:'6px 0 8px' } }, set),
+      h('div', { class:'rpg-trophies' }, TROPHY_TIERS.map((tier, ti) => {
+        const n = si * 5 + ti + 1, on = lv >= n, xp = xpFor(n);
+        return h('div', { class:'rpg-tcard' + (on ? '' : ' locked') + (n === Math.min(lv, TROPHY_MAX) ? ' cur' : ''), title: on ? 'Freigeschaltet' : 'Ab Level ' + n },
+          trophyEl(n, 96), h('b', null, 'Level ' + n), h('small', null, on ? tier : (xp != null ? 'ab ' + fmt(xp) + ' XP' : 'gesperrt')));
+      })))));
+}
 
 // ---------- Level ----------
 function levelInfo(xp){
@@ -160,8 +201,8 @@ function levelUp(level, title){
   const parts = reduceMotion ? [] : Array.from({ length: 28 }, (_, i) => h('i', { style:{ '--a': (i * 360 / 28) + 'deg', '--d': (0.6 + Math.random() * 0.6) + 's', '--r': (90 + Math.random() * 120) + 'px' } }));
   const ov = h('div', { class:'lvlup', role:'alertdialog', 'aria-label':'Level up! Du bist jetzt Level ' + level },
     h('div', { class:'lvlup-rays' }), h('div', { class:'lvlup-sparks' }, parts),
-    h('div', { class:'lvlup-box' }, h('div', { class:'lvlup-t' }, 'LEVEL UP!'), h('div', { class:'lvlup-n' }, 'LEVEL ', h('b', null, String(level))),
-      h('div', { class:'lvlup-r' }, title || ''), h('button', { type:'button', class:'btn', onclick:() => close() }, 'Weiter')));
+    h('div', { class:'lvlup-box' }, trophyEl(level, 180, 'lvlup-tr'), h('div', { class:'lvlup-t' }, 'LEVEL UP!'), h('div', { class:'lvlup-n' }, 'LEVEL ', h('b', null, String(level))),
+      h('div', { class:'lvlup-r' }, title || ''), level <= TROPHY_MAX ? h('div', { class:'lvlup-new' }, 'Neue Trophäe: ' + trophyOf(level).name) : null, h('button', { type:'button', class:'btn', onclick:() => close() }, 'Weiter')));
   const close = () => { ov.classList.add('out'); setTimeout(() => ov.remove(), 300); document.removeEventListener('keydown', onKey); };
   const onKey = e => { if(e.key === 'Escape' || e.key === 'Enter') close(); };
   ov.addEventListener('click', e => { if(e.target === ov) close(); });
@@ -271,10 +312,8 @@ function authForm(body, mode, close){
   const email = h('input', { type:'email', id:'rpgMail', autocomplete:'email', required:true, maxlength:'120' });
   const pw = h('input', { type:'password', id:'rpgPw', autocomplete: mode === 'login' ? 'current-password' : 'new-password', required:true, minlength:'8', maxlength:'72' });
   const name = h('input', { type:'text', id:'rpgName', autocomplete:'nickname', maxlength:'20', placeholder:'z. B. TasteHunter' });
-  let avatar = 'knight';
-  const avs = h('div', { class:'rpg-avpick', role:'radiogroup', 'aria-label':'Avatar' }, Object.keys(AVATARS).map(k => {
-    const b = h('button', { type:'button', role:'radio', 'aria-checked': String(k === avatar), 'aria-label':k, onclick:() => { avatar = k; [...avs.children].forEach(c => c.setAttribute('aria-checked', String(c === b))); } }, AVATARS[k]);
-    return b; }));
+  let avatar = AV_DEFAULT;
+  const avs = avatarPicker(avatar, k => { avatar = k; });
   const btn = h('button', { class:'btn', type:'submit' }, mode === 'login' ? 'Anmelden' : 'Profil anlegen');
   const consent = h('input', { type:'checkbox', id:'rpgPrivacy' });
   const consentRow = mode === 'login' ? null : h('label', { class:'rpg-consent', for:'rpgPrivacy' }, consent,
@@ -314,10 +353,9 @@ function openAuth(mode){ sheet(mode === 'login' ? 'Anmelden' : 'Dein Profil', (b
 function profileSetup(){
   const pend = LS.get('levelup_pending_profile', {}) || {};
   sheet('Profil fertigstellen', (body, close) => {
-    let avatar = pend.avatar || 'knight';
+    let avatar = AV_NAME[pend.avatar] ? pend.avatar : AV_DEFAULT;
     const name = h('input', { type:'text', id:'rpgName2', maxlength:'20', value: pend.username || '' });
-    const avs = h('div', { class:'rpg-avpick', role:'radiogroup', 'aria-label':'Avatar' }, Object.keys(AVATARS).map(k => {
-      const b = h('button', { type:'button', role:'radio', 'aria-checked':String(k === avatar), 'aria-label':k, onclick:() => { avatar = k; [...avs.children].forEach(c => c.setAttribute('aria-checked', String(c === b))); } }, AVATARS[k]); return b; }));
+    const avs = avatarPicker(avatar, k => { avatar = k; });
     const msg = h('p', { class:'muted', role:'status' });
     body.appendChild(h('form', { class:'rpg-form', onsubmit: async e => { e.preventDefault();
       try{ await rpc('rpg_save_profile', { p_username: name.value.trim(), p_avatar: avatar }); LS.set('levelup_pending_profile', null); close(); await loadMe(true); openProfile(); }
@@ -358,6 +396,7 @@ function profileHeader(p){
     h('div', { class:'rpg-lvl' }, 'LEVEL ' + li.level + ' · ' + (li.title || '')),
     xpBar(p.xp, li),
     h('div', { class:'muted', style:{ fontSize:'14px', marginTop:'6px' } }, li.next_xp ? fmt(p.xp) + ' / ' + fmt(li.next_xp) + ' XP · Nächstes Level: ' + li.next_level : fmt(p.xp) + ' XP · Höchstes Level erreicht')));
+  wrap.appendChild(h('div', { class:'rpg-head-tr' }, trophyEl(li.level, 104), h('small', null, trophyOf(li.level).name)));
   return wrap;
 }
 function statsRow(st){
@@ -396,12 +435,13 @@ function openProfile(tab){
     const p = Object.assign({}, ME.profile, { xp: ME.xp, level: ME.level });
     body.appendChild(profileHeader(p));
     body.appendChild(statsRow(ME.stats));
-    const tabs = [['erfolge','Erfolge'], ['quests','Quests'], ['ranglisten','Ranglisten'], ['verlauf','Verlauf'], ['einstellungen','Einstellungen']];
+    const tabs = [['trophaen','Trophäen'], ['erfolge','Erfolge'], ['quests','Quests'], ['ranglisten','Ranglisten'], ['verlauf','Verlauf'], ['einstellungen','Einstellungen']];
     const pane = h('div', { class:'rpg-pane' });
     const bar = h('div', { class:'rpg-tabs', role:'tablist' }, tabs.map(([k, l]) => h('button', { type:'button', role:'tab', 'aria-selected':'false', 'data-k':k, onclick:() => show(k) }, l)));
     body.append(bar, pane);
     const show = k => {
       [...bar.children].forEach(b => b.setAttribute('aria-selected', String(b.dataset.k === k))); pane.textContent = '';
+      if(k === 'trophaen') pane.appendChild(trophyGallery(ME.level.level));
       if(k === 'erfolge') pane.appendChild(achievementGrid(ME.achievements));
       if(k === 'quests'){ pane.appendChild(h('div', { class:'eyebrow', style:{ color:'var(--mute)', margin:'4px 0 10px' } }, 'Aktive Missionen')); pane.appendChild(questList(QUESTS)); }
       if(k === 'ranglisten') pane.appendChild(communityBoards());
@@ -418,7 +458,15 @@ function openProfile(tab){
         snd.addEventListener('change', () => { LS.set('levelup_sound', snd.checked); if(snd.checked) sound('xp'); });
         const hist = h('input', { type:'checkbox', id:'rpgHist' }); hist.checked = !!ME.profile.show_history;
         hist.addEventListener('change', async () => { try{ await rpc('rpg_save_profile', { p_username: ME.profile.username, p_avatar: ME.profile.avatar, p_show_history: hist.checked }); ME.profile.show_history = hist.checked; }catch(e){ hist.checked = !hist.checked; } });
+        const avMsg = h('p', { class:'muted', role:'status', style:{ fontSize:'13px', minHeight:'18px', margin:'6px 0 0' } });
+        const avPick = avatarPicker(ME.profile.avatar, async k => {
+          avMsg.textContent = 'Wird gespeichert …';
+          try{ await rpc('rpg_save_profile', { p_username: ME.profile.username, p_avatar: k, p_show_history: !!ME.profile.show_history }); ME.profile.avatar = k; avMsg.textContent = 'Avatar gespeichert.'; renderChip();
+            const head = body.querySelector('.rpg-head .av'); if(head) head.replaceWith(avatarEl(k, true)); }
+          catch(e){ avMsg.textContent = errText(e) || 'Das hat nicht geklappt.'; }
+        });
         pane.append(
+          h('div', { style:{ marginBottom:'14px' } }, h('span', { class:'lbl' }, 'Dein Avatar'), avPick, avMsg),
           h('label', { class:'rpg-check', for:'rpgSnd' }, snd, ' Soundeffekte (Level up, Erfolge)'),
           h('label', { class:'rpg-check', for:'rpgHist' }, hist, ' Meine Bewertungshistorie im öffentlichen Profil zeigen'),
           h('p', { class:'muted', style:{ margin:'10px 0' } }, 'Dein öffentliches Profil: ', h('button', { type:'button', class:'linkbtn', onclick:() => openPublic(ME.profile.username) }, ME.profile.username)),
@@ -426,7 +474,7 @@ function openProfile(tab){
           h('button', { type:'button', class:'btn ghost', onclick:logout }, 'Abmelden'));
       }
     };
-    show(tab || 'erfolge');
+    show(tab || 'trophaen');
   }, { eyebrow:'Food-RPG' });
 }
 function closeAll(){ document.querySelectorAll('.rpg-sheet').forEach(d => d.remove()); }
@@ -437,6 +485,8 @@ async function openPublic(name){
   sheet(p.username, body => {
     body.appendChild(profileHeader(p));
     body.appendChild(statsRow(p.stats));
+    body.appendChild(h('h3', { style:{ margin:'16px 0 8px', fontSize:'16px' } }, 'Trophäen'));
+    body.appendChild(trophyGallery(p.level && p.level.level));
     body.appendChild(h('h3', { style:{ margin:'16px 0 8px', fontSize:'16px' } }, 'Erfolge'));
     body.appendChild(achievementGrid(p.achievements));
     if(p.history && p.history.length){
@@ -456,10 +506,10 @@ function renderChip(){
   chip.hidden = false;
   if(ME && ME.profile){
     const li = ME.level;
-    chip.append(avatarEl(ME.profile.avatar), h('span', { class:'rpg-chip-t' }, h('b', null, ME.profile.username), h('small', null, 'LVL ' + li.level + ' · ' + fmt(ME.xp) + ' XP'), xpBar(ME.xp, li, 'mini')));
+    chip.append(avatarEl(ME.profile.avatar), h('span', { class:'rpg-chip-t' }, h('b', null, ME.profile.username), h('small', null, 'LVL ' + li.level + ' · ' + fmt(ME.xp) + ' XP'), xpBar(ME.xp, li, 'mini')), trophyEl(li.level, 44, 'tr-chip'));
     chip.setAttribute('aria-label', 'Mein Profil: ' + ME.profile.username + ', Level ' + li.level);
   } else {
-    chip.append(h('span', { class:'av' }, '⚔️'), h('span', { class:'rpg-chip-t' }, h('b', null, 'Profil anlegen'), h('small', null, ME && ME.xp ? fmt(ME.xp) + ' XP warten auf dich' : 'oder anmelden')));
+    chip.append(avatarEl(AV_DEFAULT), h('span', { class:'rpg-chip-t' }, h('b', null, 'Profil anlegen'), h('small', null, ME && ME.xp ? fmt(ME.xp) + ' XP warten auf dich' : 'oder anmelden')));
     chip.setAttribute('aria-label', 'Kostenloses Profil anlegen');
   }
 }
@@ -683,6 +733,8 @@ function buildFilters(){
 let MODE = 'all';
 function myShopIds(){ const d = S.myDoc(); const set = new Set(); if(d && d.shops) Object.keys(d.shops).forEach(k => set.add(k.split('|')[0])); return set; }
 function isTasteman(s){ return !!(s.boss || S.TM[s.id]); }
+// Community Map: Level- und Tasteman-Läden zeigen kein L/T, sondern nur, was Fans dort gemacht haben.
+window.SFM_PINKIND = s => MODE === 'all' && isTasteman(s) ? (s.fan ? 'N' : S.agg(s.id) ? 'F' : '') : undefined;
 window.SFM_REVEAL = (s, base) => MODE === 'mine' ? myShopIds().has(s.id) : MODE === 'tm' ? isTasteman(s) : !!(s.fan || S.agg(s.id));
 const modeBar = h('div', { class:'rpg-mode', role:'group', 'aria-label':'Kartenansicht' },
   h('button', { type:'button', 'aria-pressed':'true', 'data-m':'all', onclick:() => setMode('all') }, '🌍 Community Map'),
@@ -700,10 +752,13 @@ function renderTmStats(){
     tm.length ? h('div', { style:{ marginTop:'12px' } }, h('strong', null, 'Vom Tasteman getestet (' + tm.length + ')'), h('ol', { class:'rpg-list' }, tm.map(item))) : null,
     h('p', { style:{ marginTop:'12px', display:'flex', flexWrap:'wrap', gap:'14px' } }, h('a', { href:'../tasteman/' }, 'Alle Tasteman-Urteile →'), h('a', { href:'../level-serie/' }, 'Alle Level-Folgen →')));
 }
+function syncLegend(){ document.querySelectorAll('.legend .lg-tm').forEach(r => { r.hidden = MODE === 'all'; }); }
+syncLegend();
 function setMode(m){
   MODE = m; [...modeBar.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
   myStats.hidden = m !== 'mine'; if(m === 'mine') renderMyStats();
   tmStats.hidden = m !== 'tm'; if(m === 'tm') renderTmStats();
+  syncLegend();
   S.map.closePopup(); S.refresh();
 }
 function renderMyStats(){
@@ -902,7 +957,7 @@ function communityBoards(){
     if(!rows.length){ out.appendChild(h('p', { class:'muted' }, 'Noch niemand auf der Liste. Leg ein Profil an und hol dir Platz 1!')); return; }
     const unit = COMMUNITY.find(c => c[0] === kind)[2];
     out.appendChild(h('ol', { class:'toplist' }, rows.map((r, i) => h('li', null, h('button', { type:'button', onclick:() => openPublic(r.username) },
-      h('span', { class:'rank' }, String(i + 1)), h('span', { class:'rpg-lbname' }, avatarEl(r.avatar), h('span', null, h('strong', null, r.username), h('br'), h('small', { class:'muted' }, 'Level ' + r.level))),
+      h('span', { class:'rank' }, String(i + 1)), h('span', { class:'rpg-lbname' }, avatarEl(r.avatar), h('span', null, h('strong', null, r.username), h('br'), h('small', { class:'muted' }, 'Level ' + r.level)), trophyEl(r.level, 30, 'tr-lb')),
       h('span', { class:'tag on' }, fmt(r.value) + ' ' + unit))))));
   };
   load();
