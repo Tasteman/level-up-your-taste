@@ -57,6 +57,7 @@ main.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);g
 .zoom button:hover{border-color:var(--gold)}
 .legend{position:absolute;left:12px;bottom:12px;z-index:800;background:rgba(13,13,13,.88);border:1px solid #333;border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--mute);display:flex;flex-direction:column;gap:6px}
 .legend div{display:flex;align-items:center;gap:8px}
+.legend div[hidden]{display:none}
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
 .pin{box-sizing:border-box;width:100%;height:100%;border-radius:50%;border:2px solid #10222b;display:flex;align-items:center;justify-content:center;font:900 13px/1 system-ui,-apple-system,'Segoe UI',sans-serif;color:#111;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:pointer}
 .pin.sel{border:3px solid #fff;box-shadow:0 0 0 3px #111,0 2px 8px rgba(0,0,0,.6)}
@@ -171,8 +172,8 @@ footer{border-top:1px solid #222;padding:20px 0 40px;color:#8f897f;font-size:13p
 <div id="map" role="region" aria-label="Karte von Schleswig-Holstein mit Street-Food-Läden. Aufgedeckte Läden lichten den Nebel. Läden findest du auch über die Suche."></div>
 <div class="zoom"><button type="button" id="zin" aria-label="Hineinzoomen">+</button><button type="button" id="zout" aria-label="Herauszoomen">−</button><button type="button" id="zreset" aria-label="Ganze Karte zeigen" style="font-size:14px">⤢</button></div>
 <details class="legend" open><summary>Legende</summary>
-<div><span class="ldot" style="background:#ff3ea5">L</span>Level-Laden aus der Serie</div>
-<div><span class="ldot" style="background:#ffd400">T</span>Vom Tasteman getestet</div>
+<div class="lg-tm"><span class="ldot" style="background:#ff3ea5">L</span>Level-Laden aus der Serie</div>
+<div class="lg-tm"><span class="ldot" style="background:#ffd400">T</span>Vom Tasteman getestet</div>
 <div><span class="ldot" style="background:#9b5cff;color:#fff">F</span>Von Fans bewertet</div>
 <div><span class="ldot" style="background:#4fd1b5">N</span>Neuer Laden, von Fans hinzugefügt</div>
 <div><span class="dot" style="background:#9aa0a4"></span>Noch im Nebel</div></details>
@@ -383,6 +384,7 @@ const clusterLayer=L.markerClusterGroup({maxClusterRadius:44,spiderfyOnMaxZoom:t
     const z=n<10?36:n<50?42:48;
     return L.divIcon({className:'',html:'<div class="cl" style="background:conic-gradient('+parts.join(',')+')"><span>'+n+'</span></div>',iconSize:[z,z],iconAnchor:[z/2,z/2]}); }}).addTo(map);
 function pinKind(s){
+  if(window.SFM_PINKIND){ const k=window.SFM_PINKIND(s); if(k!==undefined) return k; }
   if(s.boss) return 'L'; if(TM[s.id]) return 'T'; if(s.fan) return 'N'; if(isRevealed(s)) return 'F'; return '';
 }
 function pinSize(s,k){ const lvl=levelOf((ratings.get(s.id)||[]).length); return k==='L'?28:k==='T'?26:k==='N'?22:20+lvl*2; }
