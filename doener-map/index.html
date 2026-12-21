@@ -349,23 +349,30 @@ function cloudTexture(){
 const CLOUD=cloudTexture();
 const FOG_KM=30;
 const FogLayer=L.Layer.extend({
-  onAdd(m){ this._c=L.DomUtil.create('canvas','fogc'); m.getPane('fog').appendChild(this._c); m.on('moveend zoomend resize viewreset',this.redraw,this); m.on('zoomanim',this._anim,this); this.redraw(); },
-  onRemove(m){ L.DomUtil.remove(this._c); m.off('moveend zoomend resize viewreset',this.redraw,this); m.off('zoomanim',this._anim,this); },
-  _anim(e){ if(!this._tl) return; const s=this._map.getZoomScale(e.zoom), o=this._map._latLngToNewLayerPoint(this._tl,e.zoom,e.center); L.DomUtil.setTransform(this._c,o,s); },
+  onAdd(m){ this._c=L.DomUtil.create('canvas','fogc'+(m._zoomAnimated?' leaflet-zoom-animated':'')); m.getPane('fog').appendChild(this._c); m.on('moveend zoomend resize viewreset',this.redraw,this); m.on('zoomanim',this._anim,this); m.on('zoom',this._pinch,this); this.redraw(); },
+  onRemove(m){ L.DomUtil.remove(this._c); m.off('moveend zoomend resize viewreset',this.redraw,this); m.off('zoomanim',this._anim,this); m.off('zoom',this._pinch,this); },
+  // Nebel-Canvas genau wie die Karte mitskalieren, damit er beim Zoomen nicht verrutscht
+  _xf(center,zoom){ if(!this._tl) return; const m=this._map, s=m.getZoomScale(zoom,this._z), o=m.project(this._tl,zoom).subtract(m._getNewPixelOrigin(center,zoom)).round(); L.DomUtil.setTransform(this._c,o,s); },
+  _anim(e){ this._xf(e.center,e.zoom); },
+  _pinch(){ if(this._map._animatingZoom) return; this._xf(this._map.getCenter(),this._map.getZoom()); },
   redraw(){
     const m=this._map; if(!m) return; const c=this._c, size=m.getSize(), pad=size.multiplyBy(0.5).round(), min=m.containerPointToLayerPoint(pad.multiplyBy(-1)).round();
     const W=size.x+2*pad.x, H=size.y+2*pad.y, dpr=Math.min(window.devicePixelRatio||1,2);
-    c.width=W*dpr; c.height=H*dpr; c.style.width=W+'px'; c.style.height=H+'px'; L.DomUtil.setPosition(c,min); this._tl=m.layerPointToLatLng(min);
+    c.width=W*dpr; c.height=H*dpr; c.style.width=W+'px'; c.style.height=H+'px'; L.DomUtil.setPosition(c,min); this._tl=m.layerPointToLatLng(min); this._z=m.getZoom();
     const x=c.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H);
     if(!fogRings.length) return;
     x.save(); x.beginPath();
     fogRings.forEach(p=>p.forEach(r=>{ r.forEach((ll,i)=>{ const q=m.latLngToLayerPoint(ll); i?x.lineTo(q.x-min.x,q.y-min.y):x.moveTo(q.x-min.x,q.y-min.y); }); x.closePath(); }));
     x.clip('evenodd');
     x.fillStyle='rgba(176,188,198,0.92)'; x.fillRect(0,0,W,H);
-    const z=m.getZoom(), sc=Math.pow(2,(z-8)*0.5)*1.6, pat=x.createPattern(CLOUD,'repeat'), o=m.latLngToLayerPoint([54.3,9.8]);
-    pat.setTransform(new DOMMatrix().translate(o.x-min.x,o.y-min.y).scale(sc));
-    x.fillStyle=pat; x.globalAlpha=0.9; x.fillRect(0,0,W,H);
-    pat.setTransform(new DOMMatrix().translate(o.x-min.x+97,o.y-min.y+53).scale(sc*2.3)); x.globalAlpha=0.5; x.fillRect(0,0,W,H); x.globalAlpha=1;
+    // Wolken fest an die Karte gebunden: zwei Detailstufen (je Faktor 2) werden je nach Zoom überblendet,
+    // so bleiben die Wolken beim Zoomen an Ort und Stelle und werden trotzdem nie riesig oder winzig.
+    const z=m.getZoom(), n=Math.floor(z-8), fr=z-8-n, pat=x.createPattern(CLOUD,'repeat'), o=m.latLngToLayerPoint([54.3,9.8]);
+    x.fillStyle=pat;
+    [[n,1-fr],[n+1,fr]].forEach(([k,w])=>{ if(w<0.01) return; const sc=1.6*Math.pow(2,z-8-k);
+      pat.setTransform(new DOMMatrix().translate(o.x-min.x,o.y-min.y).scale(sc)); x.globalAlpha=0.9*w; x.fillRect(0,0,W,H);
+      pat.setTransform(new DOMMatrix().translate(o.x-min.x,o.y-min.y).scale(sc*2.3).translate(26,14)); x.globalAlpha=0.5*w; x.fillRect(0,0,W,H); });
+    x.globalAlpha=1;
     x.globalCompositeOperation='destination-out';
     SHOPS.forEach(s=>{ if(!isRevealed(s)) return; const p=m.latLngToLayerPoint([s.lat,s.lon]), q=m.latLngToLayerPoint([s.lat+FOG_KM/111.32,s.lon]); const r=Math.abs(p.y-q.y), cx=p.x-min.x, cy=p.y-min.y;
       if(cx<-r||cy<-r||cx>W+r||cy>H+r) return;
