@@ -413,8 +413,8 @@ function showPop(s){
   box.appendChild(el('div',{class:'muted',text:[s.addr,s.ort].filter(Boolean).join(', ')}));
   box.appendChild(el('div',{style:'margin-top:4px;font-size:13px',text:catsOf(s).split('').map(k=>CATS[k].e+' '+CATS[k].n).join('  ')}));
   const t=TM[s.id], a=agg(s.id);
-  if(t) box.appendChild(el('div',{class:'popscore',text:'Tasteman: '+Number(t.gesamt).toFixed(1).replace('.',',')+' / 10'}));
-  else if(a) box.appendChild(el('div',{class:'popscore',text:a.total.toFixed(1).replace('.',',')+' / 10 aus '+a.n}));
+  if(a) box.appendChild(el('div',{class:'popscore',text:a.total.toFixed(1).replace('.',',')+' / 10 aus '+a.n}));
+  else if(t) box.appendChild(el('div',{class:'muted',text:'Noch keine Fan-Bewertung'}));
   else if(!isRevealed(s)) box.appendChild(el('div',{class:'muted',text:'Noch im Nebel'}));
   if(window.SFM_POP) window.SFM_POP(box,s);
   const b=el('button',{type:'button',class:'btn',text:'Details & bewerten'}); b.addEventListener('click',()=>{ map.closePopup(); $('detail').scrollIntoView({behavior:'smooth',block:'start'}); });
@@ -464,15 +464,11 @@ $('q').addEventListener('input',search);
 
 // ---------- detail ----------
 function topKeys(c){return Object.entries(c).sort((a,b)=>b[1]-a[1]);}
-function tmBox(t){
-  const f=n=>Number(n).toFixed(1).replace('.',',');
+// Das Tasteman-Urteil steht auf der eigenen Seite /tasteman/, hier nur ein kurzer Hinweis.
+function tmLink(id,t){
   const box=el('div',{class:'tmbox'},el('div',{class:'eyebrow',text:'Tasteman-Urteil'}));
-  box.appendChild(el('p',{style:'margin-top:6px'},el('strong',{text:f(t.gesamt)+' / 10',style:'font-size:26px'}),el('span',{class:'muted',text:t.datum?'   getestet am '+t.datum:''})));
-  const bars=el('div',{class:'bars'});
-  (t.noten||[]).forEach(([label,v])=>bars.append(el('span',{text:label}),el('div',{class:'bar'},el('i',{style:'width:'+(v*10).toFixed(0)+'%'})),el('span',{text:f(v)})));
-  box.appendChild(bars);
-  if(t.fakten&&t.fakten.length){ const r=el('div',{class:'row',style:'margin-top:10px;gap:6px;flex-wrap:wrap'}); t.fakten.forEach(x=>r.appendChild(el('span',{class:'tag fog',text:x}))); box.appendChild(r); }
-  if(t.text) box.appendChild(el('p',{style:'margin-top:10px;line-height:1.5',text:'„'+t.text+'“'}));
+  box.appendChild(el('p',{style:'margin-top:6px;line-height:1.5',text:'Der Tasteman hat diesen Laden getestet. Sein Urteil steht extra auf der Tasteman-Seite und zählt hier nicht mit.'}));
+  box.appendChild(el('p',{style:'margin-top:8px'},el('a',{href:'../tasteman/#'+encodeURIComponent(id),text:'Tasteman-Urteil lesen →'})));
   return box;
 }
 function select(id,center){
@@ -489,7 +485,7 @@ function select(id,center){
   d.appendChild(el('p',{class:'muted',style:'margin-top:6px',text:[s.addr,[s.plz,s.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ')+(s.approx?' (Lage ungefähr)':'')}));
   d.appendChild(el('p',{style:'margin-top:6px'},el('a',{href:'https://www.openstreetmap.org/?mlat='+s.lat+'&mlon='+s.lon+'#map=18/'+s.lat+'/'+s.lon,target:'_blank',rel:'noopener',text:'📍 Auf der Karte ansehen'})));
   if(s.web){ const url='https://'+s.web; d.appendChild(el('p',{style:'margin-top:6px'},el('a',{href:url,target:'_blank',rel:'noopener',text:s.web}))); }
-  if(TM[s.id]) d.appendChild(tmBox(TM[s.id]));
+  if(TM[s.id]) d.appendChild(tmLink(s.id,TM[s.id]));
   { const ct=el('div',{class:'cattags'}); catsOf(s).split('').forEach(k=>ct.appendChild(el('span',{text:CATS[k].e+' '+CATS[k].n}))); d.appendChild(ct); }
   if(a){
     CATK.forEach(cat=>{ const c=agg(id,cat); if(!c) return;

@@ -1,6 +1,9 @@
 // Tasteman-Urteile (Skala 1 bis 10). Schlüssel = Laden-ID auf der Döner-Map.
+// Wird auf der eigenen Seite /tasteman/ angezeigt. Auf der Karte steht nur ein kurzer Hinweis mit Link dorthin.
+// "laden" braucht jeder Eintrag, damit die Tasteman-Seite Name und Adresse kennt.
 window.TASTEMAN = {
   "n3666396333": {
+    laden: { name: "Lokma Döner", ort: "Kiel", kreis: "Kiel", lat: 54.3344, lon: 10.1298, addr: "Knooper Weg 142", plz: "24105" },
     datum: "20.12.2026",
     gesamt: 8.2,
     noten: [["Fleisch", 9.0], ["Salat", 8.5], ["Sauce", 8.1], ["Brot", 7.0]],
@@ -8,6 +11,7 @@ window.TASTEMAN = {
     text: "Hier wird noch selbst gebacken und selbst gemacht, und das schmeckt man. Das Fleisch ist klar das Highlight, der Salat überzeugt auch. Das Brot schmeckt, ist mir aber zu viel und zu kompakt. Ich mag es lieber luftiger. Und insgesamt war es ein bisschen zu viel Sauce. Trotzdem: ein richtig starker Hähnchen-Döner."
   },
   "n4393755077": {
+    laden: { name: "Lecker Lecker", ort: "Kronshagen", kreis: "Rendsburg-Eckernförde", lat: 54.343, lon: 10.1001, addr: "Eckernförder Straße 246", plz: "24119" },
     datum: "20.12.2026",
     gesamt: 8.9,
     noten: [["Fleisch", 9.5], ["Extras", 9.2], ["Brot", 8.9], ["Sauce", 8.5], ["Salat", 8.4]],
@@ -15,6 +19,7 @@ window.TASTEMAN = {
     text: "Der Gemüse-Hähnchen-Döner, den es nur montags bis donnerstags gibt, ist ein echter Tipp. Das Fleisch ist überragend, das Brot super, die Saucen selbst gemacht. Das Highlight obendrauf ist das frittierte Gemüse mit Limette und Sumak. Sehr lecker, der Name passt!"
   },
   "n10916463412": {
+    laden: { name: "Luppo Pizzeria & Döner", ort: "Kronshagen", kreis: "Rendsburg-Eckernförde", lat: 54.3354, lon: 10.0858, addr: "Meddagskamp 1c-d", plz: "24119" },
     datum: "20.12.2026",
     gesamt: 9.3,
     noten: [["Ezme", 9.8], ["Fleisch", 9.5], ["Brot", 9.5], ["Sauce", 8.9], ["Salat", 8.9]],
