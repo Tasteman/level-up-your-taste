@@ -18,8 +18,7 @@
 <meta property="og:image:alt" content="Street-Food-Map Schleswig-Holstein">
 <meta name="twitter:card" content="summary_large_image">
 <link href="../fonts/fonts.css" rel="stylesheet">
-<link href="lib/leaflet.css" rel="stylesheet">
-<link href="lib/MarkerCluster.css" rel="stylesheet">
+<link href="3d/lib/maplibre-gl.css" rel="stylesheet">
 <link href="rpg.css" rel="stylesheet">
 <style>
 :root{--bg:#0d0d0d;--card:#171717;--line:#2b2b2b;--ink:#f4f1ea;--mute:#b9b3a8;--gold:#f2a51a;--gold2:#ffc04d}
@@ -43,41 +42,6 @@ header.top{padding:40px 0 20px;display:flex;flex-wrap:wrap;gap:20px;align-items:
 .xp i{display:block;height:100%;background:var(--gold);width:0}
 main.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:20px;padding-bottom:48px}
 @media (max-width:900px){main.grid{grid-template-columns:1fr}}
-.mapbox{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-#map{height:min(70vh,640px);min-height:380px;background:radial-gradient(ellipse at 45% 40%,#46c6d8 0%,#2aa5c2 40%,#17809f 75%,#0f6683 100%);font-family:Inter,system-ui,sans-serif}
-@media (max-width:900px){#map{height:66vh;min-height:360px}}
-.leaflet-container{background:transparent}
-.leaflet-container:focus-visible{outline:2px solid var(--gold)}
-.clabel{white-space:nowrap;pointer-events:none}
-.clabel span{position:absolute;left:8px;top:-9px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 6px rgba(0,0,0,.55);letter-spacing:.02em}
-.clabel i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #1d2a2f}
-.clabel.c1 span{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:19px;text-transform:uppercase;letter-spacing:.04em;top:-12px}
-.clabel.c1 i{width:8px;height:8px;left:-4px;top:-4px}
-.clabel.c2 span{font-size:13px}
-.clabel.c3 span{font-size:11.5px;font-weight:700}
-.rlabel{white-space:pre;pointer-events:none;transform:translate(-50%,-50%);font-family:Anton,Impact,sans-serif;font-size:18px;letter-spacing:.25em;color:rgba(255,255,255,.55);text-align:center;line-height:1.1}
-.leaflet-popup-content-wrapper{background:#151515;color:var(--ink);border:1px solid #333;border-radius:12px}
-.leaflet-popup-tip{background:#151515}
-.leaflet-popup-content{margin:12px 14px}
-.leaflet-container a.leaflet-popup-close-button{color:#bbb;width:32px;height:32px;font-size:22px}
-.pop{display:flex;flex-direction:column;gap:6px;min-width:180px;font-size:14px}
-.pop strong{font-size:16px;padding-right:18px}
-.pop .btn{margin-top:4px;padding:10px 14px;font-size:14px}
-.popscore{font-weight:800;color:var(--gold)}
-.fogc{pointer-events:none}
-.zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px;z-index:800}
-.zoom button{width:44px;height:44px;border-radius:8px;border:1px solid #3a3a3a;background:rgba(13,13,13,.9);color:var(--ink);font-size:22px;font-weight:700;cursor:pointer}
-.zoom button:hover{border-color:var(--gold)}
-.legend{position:absolute;left:12px;bottom:12px;z-index:800;background:rgba(13,13,13,.88);border:1px solid #333;border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--mute);display:flex;flex-direction:column;gap:6px}
-.legend div{display:flex;align-items:center;gap:8px}
-.legend div[hidden]{display:none}
-.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
-.pin{box-sizing:border-box;width:100%;height:100%;border-radius:50%;border:2px solid #10222b;display:flex;align-items:center;justify-content:center;font:900 13px/1 system-ui,-apple-system,'Segoe UI',sans-serif;color:#111;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:pointer}
-.pin.sel{border:3px solid #fff;box-shadow:0 0 0 3px #111,0 2px 8px rgba(0,0,0,.6)}
-.pin-L{background:#ff3ea5}.pin-T{background:#ffd400}.pin-F{background:#9b5cff;color:#fff}.pin-N{background:#4fd1b5}
-.cl{box-sizing:border-box;width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 14px/1 system-ui,-apple-system,'Segoe UI',sans-serif;color:#111;border:3px solid #10222b;box-shadow:0 0 0 4px rgba(255,255,255,.55),0 2px 6px rgba(0,0,0,.5);cursor:pointer}
-.cl span{width:58%;height:58%;border-radius:50%;background:#10222b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}
-.ldot{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:900 11px/1 system-ui,sans-serif;color:#111;border:1.5px solid #10222b;flex:none}
 .side{display:flex;flex-direction:column;gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 label.lbl{font-size:13px;font-weight:700;color:var(--mute);display:block;margin-bottom:6px}
@@ -147,13 +111,6 @@ svg .shop:focus .ring,svg .shop:hover .ring{stroke:#fff;stroke-width:2}
 .pulse{animation:pulse 1.6s ease-out 1}
 @keyframes pulse{from{opacity:.2}to{opacity:1}}
 .addbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#1d1708;border:1px solid #5b4310;border-radius:12px;padding:12px 14px;margin-bottom:12px}
-.placing{position:absolute;left:12px;right:68px;top:12px;z-index:900;background:var(--gold);color:#111;border-radius:10px;padding:12px 14px;font-weight:700;font-size:15px;display:none;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.placing.on{display:flex}
-.placing button{background:#111;color:var(--ink);border:0;border-radius:8px;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:44px}
-.mapbox.adding #map{cursor:crosshair}
-.legend summary{cursor:pointer;font-weight:700;color:var(--ink);list-style:none}
-.legend summary::-webkit-details-marker{display:none}
-.legend[open] summary{margin-bottom:6px}
 .tag.fan{background:#4fd1b5;color:#111}
 .tag.tm{background:#fff;color:#111}
 .tmbox{border:2px solid #fff;border-radius:14px;padding:14px 16px;margin-top:14px;background:#111}
@@ -161,6 +118,7 @@ svg .shop:focus .ring,svg .shop:hover .ring{stroke:#fff;stroke-width:2}
 .tmbox .bar i{background:#fff}
 footer{border-top:1px solid #222;padding:20px 0 40px;color:#8f897f;font-size:13px}
 </style>
+<link href="karte.css" rel="stylesheet">
 </head>
 <body>
 <div class="wrap">
@@ -169,7 +127,6 @@ footer{border-top:1px solid #222;padding:20px 0 40px;color:#8f897f;font-size:13p
 <div class="eyebrow"><a href="../" style="color:inherit;text-decoration:none">← Level Up Your Taste</a> · Street-Food Schleswig-Holstein</div>
 <h1>Die Street-Food-Map</h1>
 <p class="lead">Ganz Schleswig-Holstein liegt im Nebel. Döner, Pizza, Burger, Bowl, Schnitzel und mehr: Jede Bewertung deckt einen Laden auf. Je mehr gute Bewertungen, desto höher sein Level. Die stärksten Läden besuchen wir für die nächste Folge.</p>
-<a class="btn" href="3d/" style="margin-top:16px;background:#ff3f9e;color:#1d0518">Neu: Karte in 3D öffnen</a>
 </div>
 <div class="stats">
 <div class="stat"><b id="sRev">8</b><span>von <span id="sAll">0</span> aufgedeckt</span><div class="xp" aria-hidden="true"><i id="sXp"></i></div></div>
@@ -184,15 +141,20 @@ footer{border-top:1px solid #222;padding:20px 0 40px;color:#8f897f;font-size:13p
 <div class="mapbox" id="mapbox">
 <div class="placing" id="placing" role="status"><span>Tipp auf die Karte, wo der Laden liegt. Zoom vorher ran, dann wird es genauer.</span><button type="button" id="placeCancel">Abbrechen</button></div>
 <div id="map" role="region" aria-label="Karte von Schleswig-Holstein mit Street-Food-Läden. Aufgedeckte Läden lichten den Nebel. Läden findest du auch über die Suche."></div>
-<div class="zoom"><button type="button" id="zin" aria-label="Hineinzoomen">+</button><button type="button" id="zout" aria-label="Herauszoomen">−</button><button type="button" id="zreset" aria-label="Ganze Karte zeigen" style="font-size:14px">⤢</button></div>
+<div class="zoom"><button type="button" id="zin" aria-label="Hineinzoomen">+</button><button type="button" id="zout" aria-label="Herauszoomen">−</button><button type="button" id="zlinks" aria-label="Nach links drehen">↺</button><button type="button" id="zrechts" aria-label="Nach rechts drehen">↻</button><button type="button" id="zkipp" aria-label="Von oben oder schräg ansehen" style="font-size:15px">3D</button><button type="button" id="zvoll" aria-label="Karte im ganzen Fenster" aria-pressed="false">⤢</button></div>
 <details class="legend" open><summary>Legende</summary>
-<div class="lg-tm"><span class="ldot" style="background:#ff3ea5">L</span>Level-Laden aus der Serie</div>
-<div class="lg-tm"><span class="ldot" style="background:#ffd400">T</span>Vom Tasteman getestet</div>
-<div><span class="ldot" style="background:#9b5cff;color:#fff">F</span>Von Fans bewertet</div>
-<div><span class="ldot" style="background:#4fd1b5">N</span>Neuer Laden, von Fans hinzugefügt</div>
-<div><span class="dot" style="background:#9aa0a4"></span>Noch im Nebel</div></details>
+<div class="lg-tm"><span class="ldot" style="border-color:#ff3f9e"></span>Level-Laden aus der Serie</div>
+<div class="lg-tm"><span class="ldot" style="border-color:#ffd400"></span>Vom Tasteman getestet</div>
+<div><span class="ldot" style="border-color:#a86bff"></span>Von Fans bewertet</div>
+<div><span class="ldot" style="border-color:#4fd1b5"></span>Neuer Laden, von Fans hinzugefügt</div>
+<div><span class="ldot" style="border-color:#c9bfd2"></span>Noch im Nebel</div></details>
+<div id="kOrt" aria-live="polite"><b></b><i></i></div>
+<div class="ziele"><button id="b-de" type="button">Deutschland</button><button id="b-sh" type="button" aria-label="Schleswig-Holstein"><span class="lang">Schleswig-Holstein</span><span class="kurz">SH</span></button><button id="b-kiel" type="button">Kiel</button><button id="b-wz" type="button">Wahrzeichen</button></div>
+<section id="kListe" hidden aria-label="Wahrzeichen"><header><h2>Wahrzeichen</h2><button id="kListeZu" type="button" aria-label="Liste schließen">×</button></header><div id="kListeInhalt"></div></section>
+<p id="kHinweis" hidden>Die Straßen und Häuser laden gerade nicht. Bitte versuch es gleich noch mal.</p>
+<div id="karteLaedt"><p>Die Karte lädt</p><span hidden>Alle Läden findest du trotzdem über die Suche. Dort kannst du sie auch bewerten.</span></div>
 </div>
-<p class="muted" style="margin-top:10px">Mit einem Finger verschieben, mit zwei Fingern zoomen. Tipp auf einen Punkt, um den Laden zu sehen. Jeder entdeckte Laden lichtet den Nebel im Umkreis von 30 km.</p>
+<p class="muted" style="margin-top:10px">Mit einem Finger verschieben, mit zwei Fingern zoomen, drehen und kippen. Tipp auf einen Laden, um ihn zu sehen. Jeder entdeckte Laden lichtet den Nebel im Umkreis von 30 km.</p>
 </section>
 
 <aside class="side">
@@ -223,7 +185,7 @@ footer{border-top:1px solid #222;padding:20px 0 40px;color:#8f897f;font-size:13p
 </aside>
 </main>
 </div>
-<footer><div class="wrap">Kartendaten der Läden und Ortsnamen: © OpenStreetMap-Mitwirkende (ODbL). Landesgrenzen: deutschlandGeoJSON. Küsten, Seen, Straßen: Natural Earth (gemeinfrei). Kartenansicht mit Leaflet. Eine Bewertung pro Person und Laden, eine neue Bewertung ersetzt deine alte. Bewertungen werden ohne Namen angezeigt.</div></footer>
+<footer><div class="wrap">Kartendaten der Läden und Ortsnamen: © OpenStreetMap-Mitwirkende (ODbL). Landesgrenzen: Natural Earth (gemeinfrei). Häuser, Straßen und Felder: OpenFreeMap, OpenMapTiles und OpenStreetMap. Kartenansicht mit MapLibre und three.js. Eine Bewertung pro Person und Laden, eine neue Bewertung ersetzt deine alte. Bewertungen werden ohne Namen angezeigt.</div></footer>
 
 <div class="dialog" id="addDlg" role="dialog" aria-modal="true" aria-labelledby="addTitle">
 <div class="card">
@@ -263,8 +225,7 @@ footer{border-top:1px solid #222;padding:20px 0 40px;color:#8f897f;font-size:13p
 </div>
 </div>
 
-<script src="lib/leaflet.js"></script>
-<script src="lib/leaflet.markercluster.js"></script>
+<script src="karte.js"></script>
 <script src="tasteman.js"></script>
 <script src="config.js"></script>
 <script src="store.js"></script>
@@ -311,125 +272,20 @@ let selected=null;
 $('sAll').textContent=SHOPS.length;
 
 // ---------- map ----------
-const nodes=new Map();
 function isRevealed(s){const base=!!(s.boss || TM[s.id] || s.fan || (ratings.get(s.id)||[]).length>0); return window.SFM_REVEAL?window.SFM_REVEAL(s,base):base;}
-const map=L.map('map',{zoomControl:false,attributionControl:false,minZoom:7,maxZoom:15,zoomSnap:0.25,zoomDelta:0.75,wheelPxPerZoomLevel:90,maxBounds:[[52.75,6.9],[55.75,12.4]],maxBoundsViscosity:0.8,preferCanvas:true});
-const SH_BOUNDS=L.latLngBounds([[53.36,7.85],[55.08,11.32]]);
-map.fitBounds(SH_BOUNDS,{padding:[8,8]});
-['land','fog','border','shops'].forEach((p,i)=>{ map.createPane(p).style.zIndex=String([300,420,430,450][i]); });
-map.getPane('fog').style.pointerEvents='none'; map.getPane('border').style.pointerEvents='none';
-const landR=L.canvas({pane:'land',padding:0.5});
-const shopR=L.canvas({pane:'shops',padding:0.5,tolerance:10});
-const borderR=L.svg({pane:'border',padding:0.5});
-const toLL=g=>{ const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[]; return polys.map(p=>p.map(r=>r.map(c=>[c[1],c[0]]))); };
-const toLines=g=>{ const ls=g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[]; return ls.map(l=>l.map(c=>[c[1],c[0]])); };
-let fogRings=[];
-const labelLayers={1:L.layerGroup(),2:L.layerGroup(),3:L.layerGroup()};
-function updateLabels(){ const z=map.getZoom(); [[1,0],[2,7.9],[3,9.1]].forEach(([t,min])=>{ if(z>=min) labelLayers[t].addTo(map); else labelLayers[t].remove(); }); }
-fetch('karte.json').then(r=>r.json()).then(B=>{
-  const poly=(g,o)=>g&&L.polygon(toLL(g),Object.assign({renderer:landR,interactive:false},o)).addTo(map);
-  const shallow={stroke:true,fill:false,color:'#a9ecea',weight:16,opacity:0.28,lineJoin:'round'};
-  const shallow2={stroke:true,fill:false,color:'#d4f7f2',weight:6,opacity:0.45,lineJoin:'round'};
-  [B.dk,B.de,B.sh].forEach(g=>poly(g,shallow)); [B.dk,B.de,B.sh].forEach(g=>poly(g,shallow2));
-  poly(B.dk,{color:'#7d9a78',weight:0.8,fillColor:'#a8c49c',fillOpacity:1});
-  poly(B.de,{color:'#7d9a78',weight:0.8,fillColor:'#a8c49c',fillOpacity:1});
-  poly(B.hh,{color:'#9b9383',weight:0.8,fillColor:'#cfc6b4',fillOpacity:1});
-  poly(B.sh,{color:'#2d6a3a',weight:1,fillColor:'#58a565',fillOpacity:1});
-  poly(B.lakes,{color:'#2a9fbd',weight:0.6,fillColor:'#47bdd6',fillOpacity:1});
-  (B.rivers||[]).forEach(r=>L.polyline(toLines(r.g),{renderer:landR,interactive:false,color:'#47bdd6',weight:2.5}).addTo(map));
-  (B.roads||[]).forEach(r=>{ const ll=toLines(r.g);
-    if(r.t==='a'){ L.polyline(ll,{renderer:landR,interactive:false,color:'#3d3a2e',weight:4.5,opacity:0.55}).addTo(map); L.polyline(ll,{renderer:landR,interactive:false,color:'#ffd65a',weight:2.4}).addTo(map); }
-    else if(r.t==='b'){ L.polyline(ll,{renderer:landR,interactive:false,color:'#f6efd8',weight:1.4,opacity:0.85}).addTo(map); }
-    else { L.polyline(ll,{renderer:landR,interactive:false,color:'#ffffff',weight:1.5,opacity:0.6,dashArray:'4 6'}).addTo(map); }
-  });
-  L.polygon(toLL(B.sh),{renderer:borderR,interactive:false,fill:false,color:'#ffffff',weight:2,opacity:0.9,dashArray:'6 5'}).addTo(map);
-  fogRings=toLL(B.shFog).map(p=>p.map(r=>r.map(c=>L.latLng(c[0],c[1]))));
-  (B.regions||[]).forEach(([n,la,lo])=>L.marker([la,lo],{interactive:false,keyboard:false,icon:L.divIcon({className:'rlabel',html:'',iconSize:null})}).addTo(map).getElement().textContent=n);
-  (B.cities||[]).forEach(([n,t,la,lo])=>{ const m=L.marker([la,lo],{interactive:false,keyboard:false,icon:L.divIcon({className:'clabel c'+t,html:'<i></i><span></span>',iconSize:null})}); m.addTo(labelLayers[t]); m.on('add',()=>{ m.getElement().querySelector('span').textContent=n; }); });
-  updateLabels(); fog.redraw();
-}).catch(()=>{});
-map.on('zoomend',updateLabels);
-if(window.innerWidth<700){ const lg=document.querySelector('.legend'); if(lg) lg.removeAttribute('open'); }
-
-// ---------- fog ----------
-function cloudTexture(){
-  const N=256, c=document.createElement('canvas'); c.width=c.height=N; const x=c.getContext('2d'); const img=x.createImageData(N,N);
-  const oct=[[8,0.5],[16,0.27],[32,0.15],[64,0.08]].map(([g,a])=>{ const v=new Float32Array(g*g); for(let i=0;i<v.length;i++) v[i]=Math.random(); return {g,a,v}; });
-  const sm=t=>t*t*(3-2*t);
-  for(let py=0;py<N;py++) for(let px=0;px<N;px++){ let s=0; oct.forEach(({g,a,v})=>{ const fx=px/N*g, fy=py/N*g, x0=Math.floor(fx), y0=Math.floor(fy), tx=sm(fx-x0), ty=sm(fy-y0), x1=(x0+1)%g, y1=(y0+1)%g; const a0=v[y0*g+x0]+(v[y0*g+x1]-v[y0*g+x0])*tx, a1=v[y1*g+x0]+(v[y1*g+x1]-v[y1*g+x0])*tx; s+=(a0+(a1-a0)*ty)*a; });
-    const i=(py*N+px)*4, k=Math.max(0,Math.min(1,(s-0.35)*1.7)); img.data[i]=255; img.data[i+1]=255; img.data[i+2]=255; img.data[i+3]=Math.round(k*210); }
-  x.putImageData(img,0,0); return c;
-}
-const CLOUD=cloudTexture();
-const FOG_KM=30;
-const FogLayer=L.Layer.extend({
-  onAdd(m){ this._c=L.DomUtil.create('canvas','fogc'+(m._zoomAnimated?' leaflet-zoom-animated':'')); m.getPane('fog').appendChild(this._c); m.on('moveend zoomend resize viewreset',this.redraw,this); m.on('zoomanim',this._anim,this); m.on('zoom',this._pinch,this); this.redraw(); },
-  onRemove(m){ L.DomUtil.remove(this._c); m.off('moveend zoomend resize viewreset',this.redraw,this); m.off('zoomanim',this._anim,this); m.off('zoom',this._pinch,this); },
-  // Nebel-Canvas genau wie die Karte mitskalieren, damit er beim Zoomen nicht verrutscht
-  _xf(center,zoom){ if(!this._tl) return; const m=this._map, s=m.getZoomScale(zoom,this._z), o=m.project(this._tl,zoom).subtract(m._getNewPixelOrigin(center,zoom)).round(); L.DomUtil.setTransform(this._c,o,s); },
-  _anim(e){ this._xf(e.center,e.zoom); },
-  _pinch(){ if(this._map._animatingZoom) return; this._xf(this._map.getCenter(),this._map.getZoom()); },
-  redraw(){
-    const m=this._map; if(!m) return; const c=this._c, size=m.getSize(), pad=size.multiplyBy(0.5).round(), min=m.containerPointToLayerPoint(pad.multiplyBy(-1)).round();
-    const W=size.x+2*pad.x, H=size.y+2*pad.y, dpr=Math.min(window.devicePixelRatio||1,2);
-    c.width=W*dpr; c.height=H*dpr; c.style.width=W+'px'; c.style.height=H+'px'; L.DomUtil.setPosition(c,min); this._tl=m.layerPointToLatLng(min); this._z=m.getZoom();
-    const x=c.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H);
-    if(!fogRings.length) return;
-    x.save(); x.beginPath();
-    fogRings.forEach(p=>p.forEach(r=>{ r.forEach((ll,i)=>{ const q=m.latLngToLayerPoint(ll); i?x.lineTo(q.x-min.x,q.y-min.y):x.moveTo(q.x-min.x,q.y-min.y); }); x.closePath(); }));
-    x.clip('evenodd');
-    x.fillStyle='rgba(176,188,198,0.92)'; x.fillRect(0,0,W,H);
-    // Wolken fest an die Karte gebunden: zwei Detailstufen (je Faktor 2) werden je nach Zoom überblendet,
-    // so bleiben die Wolken beim Zoomen an Ort und Stelle und werden trotzdem nie riesig oder winzig.
-    const z=m.getZoom(), n=Math.floor(z-8), fr=z-8-n, pat=x.createPattern(CLOUD,'repeat'), o=m.latLngToLayerPoint([54.3,9.8]);
-    x.fillStyle=pat;
-    [[n,1-fr],[n+1,fr]].forEach(([k,w])=>{ if(w<0.01) return; const sc=1.6*Math.pow(2,z-8-k);
-      pat.setTransform(new DOMMatrix().translate(o.x-min.x,o.y-min.y).scale(sc)); x.globalAlpha=0.9*w; x.fillRect(0,0,W,H);
-      pat.setTransform(new DOMMatrix().translate(o.x-min.x,o.y-min.y).scale(sc*2.3).translate(26,14)); x.globalAlpha=0.5*w; x.fillRect(0,0,W,H); });
-    x.globalAlpha=1;
-    x.globalCompositeOperation='destination-out';
-    SHOPS.forEach(s=>{ if(!isRevealed(s)) return; const p=m.latLngToLayerPoint([s.lat,s.lon]), q=m.latLngToLayerPoint([s.lat+FOG_KM/111.32,s.lon]); const r=Math.abs(p.y-q.y), cx=p.x-min.x, cy=p.y-min.y;
-      if(cx<-r||cy<-r||cx>W+r||cy>H+r) return;
-      const g=x.createRadialGradient(cx,cy,0,cx,cy,r); g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(0.6,'rgba(0,0,0,0.95)'); g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=g; x.beginPath(); x.arc(cx,cy,r,0,Math.PI*2); x.fill(); });
-    x.restore(); x.globalCompositeOperation='source-over';
-  }
-});
-const fog=new FogLayer().addTo(map);
+const map=window.SFMKarte($('mapbox'));
+if(window.innerWidth<1500){ const lg=document.querySelector('.legend'); if(lg) lg.removeAttribute('open'); }
 
 // ---------- pins ----------
-const PINCOL={L:'#ff3ea5',T:'#ffd400',F:'#9b5cff',N:'#4fd1b5'};
-let pinLayer=L.layerGroup().addTo(map);
-const clusterLayer=L.markerClusterGroup({maxClusterRadius:44,spiderfyOnMaxZoom:true,showCoverageOnHover:false,zoomToBoundsOnClick:true,spiderfyDistanceMultiplier:1.6,
-  iconCreateFunction:c=>{ const ms=c.getAllChildMarkers(); const n=ms.length; const cnt={}; ms.forEach(m=>cnt[m._k]=(cnt[m._k]||0)+1);
-    let acc=0; const parts=['L','T','F','N'].filter(k=>cnt[k]).map(k=>{ const a=acc; acc+=cnt[k]/n*360; return PINCOL[k]+' '+a.toFixed(1)+'deg '+acc.toFixed(1)+'deg'; });
-    const z=n<10?36:n<50?42:48;
-    return L.divIcon({className:'',html:'<div class="cl" style="background:conic-gradient('+parts.join(',')+')"><span>'+n+'</span></div>',iconSize:[z,z],iconAnchor:[z/2,z/2]}); }}).addTo(map);
 function pinKind(s){
   if(window.SFM_PINKIND){ const k=window.SFM_PINKIND(s); if(k!==undefined) return k; }
   if(s.boss) return 'L'; if(TM[s.id]) return 'T'; if(s.fan) return 'N'; if(isRevealed(s)) return 'F'; return '';
 }
-function pinSize(s,k){ const lvl=levelOf((ratings.get(s.id)||[]).length); return k==='L'?28:k==='T'?26:k==='N'?22:20+lvl*2; }
-function pinIcon(s,sel){
-  const k=pinKind(s), z=pinSize(s,k);
-  return L.divIcon({className:'',html:'<div class="pin pin-'+k+(sel?' sel':'')+'">'+k+'</div>',iconSize:[z,z],iconAnchor:[z/2,z/2],popupAnchor:[0,-z/2]});
-}
-function pinStyle(s,sel){
-  return {renderer:shopR,fillColor:'#6f7a84',radius:sel?6:3.2,fillOpacity:sel?1:0.5,stroke:!!sel,color:'#f2a51a',weight:sel?4:2};
-}
 function buildPins(){
-  pinLayer.clearLayers(); clusterLayer.clearLayers(); nodes.clear(); const clustered=[];
-  const rank={'':0,F:1,N:2,T:3,L:4};
-  const order=SHOPS.filter(inCat).sort((a,b)=>rank[pinKind(a)]-rank[pinKind(b)]);
-  order.forEach(s=>{ const k=pinKind(s), sel=s.id===selected;
-    const mk=k?L.marker([s.lat,s.lon],{icon:pinIcon(s,sel),zIndexOffset:rank[k]*100+(sel?1000:0),keyboard:false,title:s.name}):L.circleMarker([s.lat,s.lon],pinStyle(s,sel));
-    mk._k=k; mk.on('click',e=>{ L.DomEvent.stop(e); if(placing) return; select(s.id,false); showPop(s); }); if(k) clustered.push(mk); else mk.addTo(pinLayer); nodes.set(s.id,mk); });
-  clusterLayer.addLayers(clustered);
-  fog.redraw();
+  map.laeden(SHOPS.filter(inCat).map(s=>({id:s.id,name:s.name,lat:s.lat,lon:s.lon,boss:s.boss||'',art:pinKind(s),kat:catF||catsOf(s)[0],lvl:levelOf((ratings.get(s.id)||[]).length)})));
+  map.nebel(SHOPS.filter(isRevealed).map(s=>[s.lon,s.lat]));
 }
-function scalePins(){}
-function markSelected(){ const rank={'':0,F:1,N:2,T:3,L:4}; nodes.forEach((mk,id)=>{ const s=byId.get(id), sel=id===selected;
-  if(mk._k){ mk.setIcon(pinIcon(s,sel)); mk.setZIndexOffset(rank[mk._k]*100+(sel?1000:0)); }
-  else { mk.setStyle(pinStyle(s,sel)); mk.setRadius(pinStyle(s,sel).radius); if(sel) mk.bringToFront(); } }); }
+function markSelected(){ map.waehle(selected&&byId.get(selected)||null); }
 function showPop(s){
   const box=el('div',{class:'pop'});
   box.appendChild(el('strong',{text:s.name}));
@@ -440,17 +296,15 @@ function showPop(s){
   else if(t) box.appendChild(el('div',{class:'muted',text:'Noch keine Fan-Bewertung'}));
   else if(!isRevealed(s)) box.appendChild(el('div',{class:'muted',text:'Noch im Nebel'}));
   if(window.SFM_POP) window.SFM_POP(box,s);
-  const b=el('button',{type:'button',class:'btn',text:'Details & bewerten'}); b.addEventListener('click',()=>{ map.closePopup(); $('detail').scrollIntoView({behavior:'smooth',block:'start'}); });
-  box.appendChild(b);
-  L.popup({closeButton:true,autoPanPadding:[20,20],offset:[0,-4]}).setLatLng([s.lat,s.lon]).setContent(box).openOn(map);
+  const b=el('button',{type:'button',class:'btn',text:'Details & bewerten'}); b.addEventListener('click',()=>{ map.closePopup(); vollbild(false); $('detail').scrollIntoView({behavior:'smooth',block:'start'}); });
+  box.appendChild(b); map.popup(s,box);
 }
-function centerOn(s,done){ const mk=nodes.get(s.id);
-  if(mk&&mk._k&&clusterLayer.hasLayer(mk)){ clusterLayer.zoomToShowLayer(mk,()=>{ map.panTo([s.lat,s.lon]); if(done) done(); }); return; }
-  map.setView([s.lat,s.lon],Math.max(map.getZoom(),11),{animate:true}); if(done) done(); }
-$('zin').addEventListener('click',()=>map.zoomIn());
-$('zout').addEventListener('click',()=>map.zoomOut());
-$('zreset').addEventListener('click',()=>map.fitBounds(SH_BOUNDS,{padding:[8,8]}));
-map.on('click',e=>{ if(placing) placeAt(e.latlng); });
+function centerOn(s,done){ map.setView([s.lat,s.lon],Math.max(map.getZoom(),16)); if(done) done(); }
+function vollbild(an){ $('mapbox').classList.toggle('voll',an); document.body.classList.toggle('karte-voll',an); $('zvoll').setAttribute('aria-pressed',String(an)); $('zvoll').textContent=an?'✕':'⤢'; $('zvoll').setAttribute('aria-label',an?'Ganzes Fenster verlassen':'Karte im ganzen Fenster'); }
+$('zvoll').addEventListener('click',()=>vollbild(!$('mapbox').classList.contains('voll')));
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!document.querySelector('.dialog.open')) vollbild(false); });
+map.on('laden',id=>{ const s=byId.get(id); if(!s||placing) return; select(id,false); showPop(s); });
+map.on('klick',ll=>{ if(placing) placeAt(ll); });
 
 // ---------- stats & aggregates ----------
 function agg(id,cat){
