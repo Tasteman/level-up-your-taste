@@ -79,6 +79,17 @@ export const HAUS_F = `
     c*=mix(.66,1.,clamp(vL.z/4.,0.,1.));
     gl_FragColor=vec4(mix(c,dunst(r),nebel(d)),1.);
   }`;
+// Autos: Bild der Vorlage, Lichter leuchten, Räder drehen sich
+export const AUTO_V = `
+  attribute vec4 aNor; attribute vec2 aUv; attribute vec2 aRad; uniform float uZeit; varying vec3 vN; varying vec2 vU; varying vec3 vP; varying float vK;
+  void main(){ vec3 p=position, n=aNor.xyz; if(aNor.w>2.5){ float a=uZeit*16., c=cos(a), s=sin(a); mat2 m=mat2(c,-s,s,c); p.xz=aRad+m*(p.xz-aRad); n.xz=m*n.xz; }
+    mat4 M=modelMatrix*instanceMatrix; vN=normalize(mat3(M)*n); vU=aUv; vK=aNor.w; vec4 w=M*vec4(p,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+export const AUTO_F = `varying vec3 vN; varying vec2 vU; varying vec3 vP; varying float vK; uniform sampler2D uTex; ${LICHT}
+  void main(){ vec3 t=texture2D(uTex,vU).rgb, n=normalize(vN), r=vP-uCam; float d=length(r); r/=d; float s=schatten(vP,n); vec3 c=beleuchte(t*1.25+.015,n,s); c+=dunst(reflect(r,n))*(.05+.22*pow(1.-max(dot(-r,n),0.),3.));
+    if(vK>.5&&vK<1.5) c=mix(c,vec3(.80,.93,1.)*1.2,smoothstep(.62,.85,t.b)*step(t.r+.02,t.b)); if(vK>1.5&&vK<2.5) c=mix(c,vec3(1.,.13,.10)*1.15,smoothstep(.55,.8,t.r)*(1.-smoothstep(.2,.38,t.g)));
+    gl_FragColor=vec4(mix(c,dunst(r),nebel(d)),1.); }`;
+export const AUTOS_V = `varying vec2 vQ; varying vec3 vP; void main(){ vQ=uv*2.-1.; vec4 w=modelMatrix*instanceMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+export const AUTOS_F = `varying vec2 vQ; varying vec3 vP; ${BASIS} void main(){ vec2 q=smoothstep(vec2(1.),vec2(.45),abs(vQ)); gl_FragColor=vec4(.06,.03,.16,q.x*q.y*.62*(1.-nebel(length(uCam-vP)))); }`;
 export const TIEFE_V = `
   uniform float uHoch;
   #ifdef BAUM

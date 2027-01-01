@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import workerCode from 'worker:kachel';
 import { WAHRZEICHEN, DEKO, baue } from './wahrzeichen.js';
+import { autoForm } from './auto.js';
 import * as X from './shader.js';
 
 const UMF = 40075016.68, N14 = 16384, D = Math.PI / 180;
@@ -10,7 +11,7 @@ const proM = lat => 1 / (UMF * Math.cos(lat * D)); // ein Meter in Weltkoordinat
 const SONNE = new THREE.Vector3(Math.sin(262 * D) * Math.cos(21 * D), Math.cos(262 * D) * Math.cos(21 * D), Math.sin(21 * D)).normalize();
 
 export class Szene {
-  constructor(map, { mobil, ruhig }) {
+  constructor(map, { mobil, ruhig, basis }) { this.basis = basis;
     this.map = map; this.mobil = mobil; this.ruhig = ruhig;
     this.q = mobil ? { kacheln: 7, haeuser: 2600, baeume: 1100, lampen: 260, autos: 36, strassen: 90000, detail: false } : { kacheln: 18, haeuser: 9000, baeume: 5000, lampen: 900, autos: 140, strassen: 400000, detail: true };
     this.kacheln = new Map(); this.offen = new Map(); this.warte = new Map(); this.id = 0;
@@ -50,13 +51,13 @@ export class Szene {
     this.wz = [...WAHRZEICHEN, ...DEKO].map(w => { const g = this.form(baue(w.id)), b = g.boundingBox, k = new THREE.Mesh(g, m), t = new THREE.Mesh(g, s); k.rotation.z = t.rotation.z = -w.rot * D; this.haupt.add(k); this.schatten.add(t); const [mx, my] = merc(w.lon, w.lat); return { ...w, mx, my, k, t, bb: w.deko && !w.raum || w.nurFern || w.id === 'zugspitze' ? null : [b.min.x - 5, b.max.x + 5, b.min.y - 5, b.max.y + 5], h: b.max.z, br: Math.max(b.max.x - b.min.x, b.max.y - b.min.y), s: 0, ziel: 0 }; });
   }
 
-  autoBau() {
-    const b = { p: [], n: [], c: [], u: [] }; const kasten = new THREE.BoxGeometry(1, 1, 1).toNonIndexed(), pos = kasten.attributes.position, nor = kasten.attributes.normal;
-    const add = (x, y, z, l, w, h, c, k) => { for (let i = 0; i < pos.count; i++) { b.p.push(pos.getX(i) * l + x, pos.getY(i) * w + y, pos.getZ(i) * h + z); b.n.push(nor.getX(i), nor.getY(i), nor.getZ(i)); b.c.push(...c, k); b.u.push(0, 9); } };
-    add(0, 0, .75, 4.6, 1.9, .8, [1, 1, 1], 0); add(-.3, 0, 1.45, 2.5, 1.65, .65, [.16, .13, .24], 0); for (const s of [-1, 1]) { add(2.3, s * .62, .8, .12, .42, .25, [1, .95, .7], 3); add(-2.3, s * .62, .85, .12, .42, .22, [1, .12, .2], 3); } for (const x of [-1.5, 1.5]) for (const s of [-1, 1]) add(x, s * .85, .35, .7, .3, .7, [.1, .08, .14], 0);
-    const g = this.form(b); this.auto = new THREE.Group(); this.haupt.add(this.auto);
-    const farben = [0xff3f7f, 0x2fd6c8, 0xffc23d, 0xf7f1ff, 0x5a4bd6, 0xff7a3c, 0x2a2438]; const u = { uHoch: { value: 1 }, uFlut: { value: 0 } };
-    this.autos = []; for (let i = 0; i < this.q.autos; i++) { const gg = i < farben.length ? g.clone() : this.autos[i % farben.length].m.geometry; if (i < farben.length) { const c = new THREE.Color().setHex(farben[i], THREE.LinearSRGBColorSpace), a = gg.attributes.aCol.array; for (let j = 0; j < 36; j++) a.set([c.r * 255, c.g * 255, c.b * 255], j * 4); } this.autoMat = this.autoMat || this.mat(X.HAUS_V, X.HAUS_F, { u }); const m = new THREE.Mesh(gg, this.autoMat); m.visible = false; this.auto.add(m); this.autos.push({ m, w: null, s: 0 }); }
+  autoBau() { // alle Autos sind ein Modell und werden in einem Rutsch gezeichnet
+    const f = autoForm(), g = new THREE.BufferGeometry(), A = (n, a, k) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(a), k)); A('position', f.p, 3); A('aNor', f.n, 4); A('aUv', f.u, 2); A('aRad', f.r, 2);
+    this.auto = new THREE.Group(); this.haupt.add(this.auto); this.autos = Array.from({ length: this.q.autos }, () => ({ w: null, s: 0 }));
+    const tex = new THREE.TextureLoader().load(this.basis + 'auto.webp', () => { this.autoDa = true; }); tex.flipY = false; tex.anisotropy = 4;
+    const sg = new THREE.PlaneGeometry(6, 3.1); sg.translate(-.1, .1, .06);
+    this.autoI = new THREE.InstancedMesh(g, this.mat(X.AUTO_V, X.AUTO_F, { u: { uTex: { value: tex } } }), this.q.autos); this.autoS = new THREE.InstancedMesh(sg, this.mat(X.AUTOS_V, X.AUTOS_F, { p: { transparent: true, depthWrite: false } }), this.q.autos); this.autoS.instanceMatrix = this.autoI.instanceMatrix;
+    for (const m of [this.autoS, this.autoI]) { m.frustumCulled = false; this.auto.add(m); } this.autoI.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   }
 
   /* ---------- Kacheln laden ---------- */
@@ -130,13 +131,15 @@ export class Szene {
   }
 
   autosFahren(z, jetzt) {
-    const dt = Math.min(.1, (jetzt - (this.tAuto || jetzt)) / 1000); this.tAuto = jetzt; this.auto.visible = z >= 14.8 && !this.ruhig; if (!this.auto.visible) return;
+    const dt = Math.min(.1, (jetzt - (this.tAuto || jetzt)) / 1000); this.tAuto = jetzt; this.auto.visible = z >= 14.8 && !this.ruhig && !!this.autoDa; if (!this.auto.visible) return;
     const nah = [...this.kacheln.entries()].filter(([k, t]) => t.S && t.wege.length && this.soll && this.soll.has(k)).sort((a, b) => this.soll.get(a[0])[2] - this.soll.get(b[0])[2]).slice(0, 4).map(e => e[1]); if (!nah.length) return;
+    let nr = 0; const fest = this.autoI.instanceMatrix.array;
     for (const a of this.autos) {
       if (!a.w || !nah.includes(a.t) || a.s > a.w.l || a.s < 0) { a.t = nah[Math.floor(Math.random() * Math.random() * nah.length)]; let best = 1e9; for (let i = 0; i < 7; i++) { const w = a.t.wege[Math.floor(Math.random() * a.t.wege.length)], c = w.p[w.p.length >> 1], e = Math.hypot(a.t.px + c[0] * a.t.s, a.t.py + c[1] * a.t.s) * (w.b > 3.5 ? .6 : 1); if (e < best) { best = e; a.w = w; } } a.r = a.w.e || Math.random() < .5 ? 1 : -1; a.s = a.neu ? (a.r > 0 ? 0 : a.w.l) : Math.random() * a.w.l; a.neu = true; a.i = 1; }
       a.s += a.r * a.w.v * dt; const { p, d, b } = a.w; let i = 1; while (i < d.length - 1 && d[i] < a.s) i++; const l = d[i] - d[i - 1] || 1, f = Math.min(1, Math.max(0, (a.s - d[i - 1]) / l)), A = p[i - 1], B = p[i], ux = (B[0] - A[0]) / l * a.r, uy = (B[1] - A[1]) / l * a.r, o = a.w.e ? 0 : b * .42;
-      const X = A[0] + (B[0] - A[0]) * f + uy * o, Y = A[1] + (B[1] - A[1]) * f - ux * o; a.m.visible = true; a.m.position.set(a.t.px + X * a.t.s, a.t.py + Y * a.t.s, 0); a.m.rotation.z = Math.atan2(uy, ux); a.m.scale.setScalar(a.t.s * 1.5);
+      const X = A[0] + (B[0] - A[0]) * f + uy * o, Y = A[1] + (B[1] - A[1]) * f - ux * o; const k = a.t.s * 1.5, ul = Math.hypot(ux, uy) || 1, cx = ux / ul * k, cy = uy / ul * k; fest.set([cx, cy, 0, 0, -cy, cx, 0, 0, 0, 0, k, 0, a.t.px + X * a.t.s, a.t.py + Y * a.t.s, 0, 1], nr++ * 16);
     }
+    this.autoI.instanceMatrix.needsUpdate = true;
   }
 
   /* ---------- Schatten, Spiegelung, Leuchten ---------- */

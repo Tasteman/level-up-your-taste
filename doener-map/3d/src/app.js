@@ -17,7 +17,7 @@ window.starteKarte3D = async function (box, o) {
   const map = new ml.Map({ container: 'map', style: { ...S, layers: S.layers.filter(l => typeof l !== 'string') }, ...anfang, minZoom: 4, maxZoom: 18.5, maxPitch: 80, maxBounds: [[-1, 44.5], [21.5, 57.6]], attributionControl: false, pixelRatio: Math.min(devicePixelRatio || 1, mobil ? 1.75 : 1.6), fadeDuration: 150, canvasContextAttributes: { antialias: !mobil || devicePixelRatio < 2, powerPreference: 'high-performance', stencil: true }, locale: { 'AttributionControl.ToggleAttribution': 'Quellen' } });
   map.addControl(new ml.AttributionControl({ compact: true }), 'bottom-left');
   map.touchPitch.enable();
-  const szene = new Szene(map, { mobil, ruhig }); window.__karte = { map, szene };
+  const szene = new Szene(map, { mobil, ruhig, basis: o.basis }); window.__karte = { map, szene };
   let fehlt = 0; map.on('error', e => { console.warn(e.error && e.error.message); if (e.sourceId === 'osm' && ++fehlt === 3) $('kHinweis').hidden = false; });
 
   await new Promise(r => map.once('style.load', r));

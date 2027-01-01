@@ -12,3 +12,5 @@ Die Karte steckt in `doener-map/index.html`. `doener-map/karte.js` lädt sie nac
 `nebel.js` zeichnet den Nebel, `koelnerdom.js` den Kölner Dom im Detail. `doener-map/3d/index.html` leitet alte Links auf die Street-Food-Map um.
 
 Nach dem Bauen in `doener-map/karte.js` die Zahl hinter `app.js?v=` erhöhen, damit Browser die neue Fassung laden.
+
+`auto.js` baut das Street-Food-SUV, sein Aussehen kommt aus `../auto.webp` (Seite links, Seite rechts, oben, Front, Heck aus der Vorlage).
