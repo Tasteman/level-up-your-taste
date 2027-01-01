@@ -98,6 +98,11 @@ footer .wrap{padding-bottom:110px!important}footer a{color:#f4f1ea!important;fon
 .anfrage .falle{position:absolute;left:-9999px}
 @media (max-width:860px){.anfrage{grid-template-columns:minmax(0,1fr);grid-template-areas:"kopf" "form" "kontakt";grid-template-rows:none}}
 @media (max-width:520px){.anfrage form{grid-template-columns:minmax(0,1fr)}}
+.geruch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.geruch-aufruf{grid-column:1/-1;position:relative;background:#151515;border:1px solid #2b2b2b;border-radius:16px;overflow:hidden}
+.geruch-aufruf img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover}
+.geruch-aufruf>div{position:absolute;inset:0;padding:clamp(24px,5vw,64px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:20px}
+@media (max-width:860px){.geruch{grid-template-columns:minmax(0,1fr)}.geruch-aufruf img{aspect-ratio:4/3;object-position:78% 50%}.geruch-aufruf>div{position:static}}
 </style>
 </head>
 <body>
@@ -199,17 +204,21 @@ footer .wrap{padding-bottom:110px!important}footer a{color:#f4f1ea!important;fon
 </section>
 
 <section id="brotgeruch" class="wrap" style="padding-top: 48px; padding-bottom: 48px">
-<div style="background: #151515; border: 1px solid #2b2b2b; border-radius: 16px; padding: clamp(24px, 4vw, 56px)">
-<div class="split">
-<div style="display: flex; flex-direction: column; gap: 12px">
-<div style="font-size: 14px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #f2a51a">Wie bei Mama</div>
-<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: clamp(40px, 5vw, 64px); text-transform: uppercase">Riech den<br><span style="color: #f2a51a">Unterschied.</span></h2>
+<div class="geruch">
+<div style="background: #151515; border: 1px solid #2b2b2b; border-radius: 16px; overflow: hidden">
+<img src="assets/brot-teigkneten.jpg" alt="Hände kneten Brotteig auf einem bemehlten Holztisch" width="1200" height="675" loading="lazy" style="width: 100%; height: auto; display: block">
+<p style="margin: 0; padding: clamp(20px, 2.5vw, 32px); font-size: 18px; line-height: 1.6; color: #c9c4ba">Ich bin mit dem selbst gebackenen Brot meiner Mutter aufgewachsen. An den Geruch von abgepackten Buns habe ich mich nie gewöhnt.</p>
 </div>
-<div style="display: flex; flex-direction: column; gap: 16px">
-<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #c9c4ba">Ich bin mit dem selbst gebackenen Brot meiner Mutter aufgewachsen. An den Geruch von abgepackten Buns habe ich mich nie gewöhnt.</p>
-<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #c9c4ba">Deshalb riechen unsere Burger-Buns so, wie Brot riechen soll: nach frisch Gebackenem.</p>
-<p style="margin: 0; font-size: 20px; font-weight: 700">Probier unsere Buns!</p>
-<div><a href="#anfrage" style="display: inline-block; background: #f2a51a; color: #111; text-decoration: none; font-weight: 700; font-size: 17px; padding: 16px 28px; border-radius: 6px">Kostenlose Muster anfragen</a></div>
+<div style="background: #151515; border: 1px solid #2b2b2b; border-radius: 16px; overflow: hidden">
+<img src="assets/bun-aufgebrochen.jpg" alt="Aufgebrochener, dampfender Burger-Bun" width="1200" height="675" loading="lazy" style="width: 100%; height: auto; display: block">
+<p style="margin: 0; padding: clamp(20px, 2.5vw, 32px); font-size: 18px; line-height: 1.6; color: #c9c4ba">Deshalb riechen unsere Burger-Buns so, wie Brot riechen soll: nach frisch Gebackenem. Mit wenigen Zutaten und ohne zugesetzte Konservierungsstoffe.</p>
+</div>
+<div class="geruch-aufruf">
+<img src="assets/smash-burger.jpg" alt="Smash-Burger mit drei Pattys und Käse im Bun" width="1800" height="1012" loading="lazy">
+<div>
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: clamp(40px, 5vw, 64px); text-transform: uppercase">Riech den<br><span style="color: #f2a51a">Unterschied.</span></h2>
+<p style="margin: 0; font-size: 22px; font-weight: 700">Probier unsere Buns!</p>
+<a href="#anfrage" style="background: #f2a51a; color: #111; text-decoration: none; font-weight: 700; font-size: 17px; padding: 16px 28px; border-radius: 6px">Kostenlose Muster anfragen</a>
 </div>
 </div>
 </div>
