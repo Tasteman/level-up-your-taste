@@ -1,4 +1,5 @@
 // Die 3D-Szene: Himmel, Dunst, Häuser, Bäume, Autos, Laternen und Wahrzeichen. Läuft in derselben Grafikfläche wie die Karte.
+import { MASKE, wolken } from './nebel.js';
 import * as THREE from 'three';
 import workerCode from 'worker:kachel';
 import { WAHRZEICHEN, DEKO, baue } from './wahrzeichen.js';
@@ -15,7 +16,8 @@ export class Szene {
     this.map = map; this.mobil = mobil; this.ruhig = ruhig;
     this.q = mobil ? { kacheln: 7, haeuser: 2600, baeume: 1100, lampen: 260, autos: 16, strassen: 90000, detail: false } : { kacheln: 18, haeuser: 9000, baeume: 5000, lampen: 900, autos: 30, strassen: 400000, detail: true };
     this.kacheln = new Map(); this.offen = new Map(); this.warte = new Map(); this.id = 0;
-    this.U = { uSonne: { value: SONNE }, uCam: { value: new THREE.Vector3() }, uNebel: { value: 1e6 }, uZeit: { value: 0 }, uPx: { value: 800 }, uUebersicht: { value: 0 }, uSch: { value: null }, uSchM: { value: new THREE.Matrix4() }, uSchT: { value: new THREE.Vector2(1, .001) }, uSpg: { value: null }, uSpgAn: { value: 0 }, uBild: { value: new THREE.Vector2(1, 1) } };
+    this.U = { uSonne: { value: SONNE }, uCam: { value: new THREE.Vector3() }, uNebel: { value: 1e6 }, uZeit: { value: 0 }, uPx: { value: 800 }, uUebersicht: { value: 0 }, uSch: { value: null }, uSchM: { value: new THREE.Matrix4() }, uSchT: { value: new THREE.Vector2(1, .001) }, uSpg: { value: null }, uSpgAn: { value: 0 }, uBild: { value: new THREE.Vector2(1, 1) },
+      uMaske: { value: null }, uWolken: { value: null }, uMasL: { value: new THREE.Vector4(-1, -1, 0, 0) }, uWolL: { value: new THREE.Vector2() }, uDicht: { value: new THREE.Vector3(0, 28, 0) } };
     this.stufe = mobil ? 1 : 2; this.schattenNeu = true;
     this.boden = new THREE.Scene(); this.himmel = new THREE.Scene(); this.schatten = new THREE.Scene(); this.haupt = new THREE.Scene(); this.licht = new THREE.Scene(); this.wege = new THREE.Scene(); this.bodenSch = new THREE.Scene();
     for (const s of [this.wege, this.bodenSch, this.boden, this.himmel, this.schatten, this.haupt, this.licht]) { s.matrixWorldAutoUpdate = true; }
@@ -49,6 +51,17 @@ export class Szene {
   wahrzeichenBau() {
     const u = { uHoch: { value: 1 }, uFlut: { value: 1 } }, m = this.mat(X.HAUS_V, X.HAUS_F, { u }), s = this.mat(X.TIEFE_V, X.TIEFE_F, { u: { uHoch: { value: 1 } } });
     this.wz = [...WAHRZEICHEN, ...DEKO].map(w => { const g = this.form(baue(w.id)), b = g.boundingBox, k = new THREE.Mesh(g, m), t = new THREE.Mesh(g, s); k.rotation.z = t.rotation.z = -w.rot * D; this.haupt.add(k); this.schatten.add(t); const [mx, my] = merc(w.lon, w.lat); return { ...w, mx, my, k, t, bb: w.deko && !w.raum || w.nurFern || w.id === 'zugspitze' ? null : [b.min.x - 5, b.max.x + 5, b.min.y - 5, b.max.y + 5], h: b.max.z, br: Math.max(b.max.x - b.min.x, b.max.y - b.min.y), s: 0, ziel: 0 }; });
+  }
+
+  // Nebel: eine Fläche knapp am Boden, dazu rechnen alle Shader den Dunst auf Häuser, Bäume und Autos (siehe schleier in shader.js)
+  nebelBau({ canvas, male }) {
+    const t = new THREE.CanvasTexture(canvas); t.flipY = false; t.format = THREE.RedFormat; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; const w = new THREE.CanvasTexture(wolken()); w.wrapS = w.wrapT = THREE.RepeatWrapping; w.flipY = false;
+    this.U.uMaske.value = t; this.U.uWolken.value = w; this.decke = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat(X.BSCH_V, X.DECKE_F, { p: { transparent: true, depthWrite: false } })); this.decke.frustumCulled = false; this.decke.renderOrder = -5; this.haupt.add(this.decke);
+    let alt = ''; return p => { const neu = p.join(); if (neu === alt) return; alt = neu; male(p); t.needsUpdate = true; this.map.triggerRepaint(); };
+  }
+  nebelStellen(dist, z, mpx) {
+    if (!this.decke) return; const m = this.m0, [x, y] = this.ur, nah = Math.min(1, Math.max(0, (z - 10.5) / 2.5)), F = 9000, rest = a => a - Math.floor(a), R = Math.min(9e5, dist * 60);
+    this.U.uMasL.value.set((x - MASKE.x) / MASKE.b, (y - MASKE.y) / MASKE.h, m / MASKE.b, -m / MASKE.h); this.U.uWolL.value.set(rest(x * F), rest(y * F)); this.U.uDicht.value.set(nah * nah * (3 - 2 * nah), Math.max(28, mpx * 12), m * F); this.decke.scale.set(R, R, 1); this.decke.position.z = .03;
   }
 
   autoBau() { // alle Autos sind ein Modell und werden in einem Rutsch gezeichnet
@@ -126,7 +139,7 @@ export class Szene {
       w.oben = S * w.h;
     }
     for (const l of this.level || []) { const k = m / proM(l.lat), S = Math.max(1, mpx * 62 / 30) / k; l.g.visible = l.licht.visible = z > 11.5 && (!this.levelAn || this.levelAn.has(l.id)); for (const g of [l.g, l.licht]) { g.position.set((l.mx - this.ur[0]) / m, -(l.my - this.ur[1]) / m, 0); g.scale.setScalar(S); } l.dreh.rotation.z = this.ruhig ? 0 : jetzt / 1400; l.schild.rotation.z = -this.map.getBearing() * D; }
-    this.autosFahren(z, jetzt); this.wachse = laeuft; this.zoom = z; this.sonneStellen(dist, z); for (const s of [this.boden, this.wege, this.schatten, this.haupt, this.licht]) s.updateMatrixWorld();
+    this.nebelStellen(dist, z, mpx); this.autosFahren(z, jetzt); this.wachse = laeuft; this.zoom = z; this.sonneStellen(dist, z); for (const s of [this.boden, this.wege, this.schatten, this.haupt, this.licht]) s.updateMatrixWorld();
     this.laeuft = laeuft || (!this.ruhig && z >= 14.4);
   }
 
@@ -165,7 +178,7 @@ export class Szene {
     this.r.resetState(); this.ziele(); const sch = this.U.uSch.value;
     if (this.schattenMalen) { this.U.uSch.value = null; this.auf(this.schZ, [this.schatten], this.sonne); this.U.uSch.value = sch; this.schattenMalen = false; }
     const sp = this.stufe >= 2 && this.zoom >= 14 && [...this.kacheln.entries()].some(([k, t]) => t.wasser && this.soll && this.soll.has(k)); this.U.uSpgAn.value = sp ? 1 : 0;
-    if (sp) { const p = this.cam.projectionMatrix.clone(), i = this.cam.projectionMatrixInverse.clone(); this.cam.projectionMatrix.multiply(new THREE.Matrix4().makeScale(1, 1, -1)); this.cam.projectionMatrixInverse.copy(this.cam.projectionMatrix).invert(); this.U.uSpg.value = null; this.auf(this.spg, [this.haupt, this.licht], this.cam); this.U.uSpg.value = this.spg.texture; this.cam.projectionMatrix.copy(p); this.cam.projectionMatrixInverse.copy(i); }
+    if (sp) { const p = this.cam.projectionMatrix.clone(), i = this.cam.projectionMatrixInverse.clone(); this.cam.projectionMatrix.multiply(new THREE.Matrix4().makeScale(1, 1, -1)); this.cam.projectionMatrixInverse.copy(this.cam.projectionMatrix).invert(); this.U.uSpg.value = null; if (this.decke) this.decke.visible = false; this.auf(this.spg, [this.haupt, this.licht], this.cam); if (this.decke) this.decke.visible = true; this.U.uSpg.value = this.spg.texture; this.cam.projectionMatrix.copy(p); this.cam.projectionMatrixInverse.copy(i); }
     this.zurueck(); this.r.resetState();
   }
   glanz() {

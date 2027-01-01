@@ -3,6 +3,13 @@ const BASIS = `
   uniform vec3 uSonne; uniform vec3 uCam; uniform float uNebel; uniform float uZeit; uniform sampler2D uSch; uniform mat4 uSchM; uniform vec2 uSchT;
   vec3 dunst(vec3 d){ float s=max(dot(normalize(vec3(d.xy,0.001)),normalize(vec3(uSonne.xy,0.))),0.); return mix(vec3(.90,.60,.68),vec3(1.,.72,.45),pow(s,2.5)); }
   float nebel(float d){ float t=max(d/uNebel-.42,0.); return 1.-exp(-t*t*.95); }
+  // Nebel über unentdeckten Gegenden: x = wie dicht, y = Helligkeit der Schwaden. Unten dicht, nach oben etwas lichter.
+  uniform sampler2D uMaske; uniform sampler2D uWolken; uniform vec4 uMasL; uniform vec2 uWolL; uniform vec3 uDicht;
+  vec2 decke(vec3 p){ vec2 u=uMasL.xy+p.xy*uMasL.zw; if(u.x<0.||u.y<0.||u.x>1.||u.y>1.) return vec2(0.); float m=texture2D(uMaske,u).r; if(m<.004) return vec2(0.);
+    vec2 q=vec2(p.x,-p.y), t=vec2(uZeit*.0016,uZeit*.0007); vec2 k=u*vec2(1.,1.45); float w=mix(.5*texture2D(uWolken,mat2(.8,.6,-.6,.8)*k*3.1).r+.5*texture2D(uWolken,mat2(.28,.96,-.96,.28)*k*8.3+t).r, texture2D(uWolken,uWolL+q*uDicht.z+t).r, uDicht.x); w=mix(w,texture2D(uWolken,(uWolL+q*uDicht.z)*3.-t*2.).r,.3*uDicht.x);
+    float hoch=exp(-max(p.z,0.)/uDicht.y); return vec2(smoothstep(0.,.9,m)*mix(mix(.10,.84,uDicht.x),.95,hoch)*mix(.90,1.05,w),w); }
+  vec3 schwaden(float w){ return mix(vec3(.66,.55,.74),vec3(.93,.83,.90),w); }
+  vec3 schleier(vec3 c, vec3 p){ vec2 a=decke(p); return mix(c,schwaden(a.y),min(a.x,1.)); }
 `;
 export const LICHT = BASIS + `
   float tiefe(vec2 u,float z){ return step(z,texture2D(uSch,u).r); }
@@ -77,7 +84,7 @@ export const HAUS_F = `
     else c=beleuchte(c,n,sch);
     c+=uFlut*vC*vec3(1.,.62,.32)*(vK>9.5?.15:.42)*exp(-max(vL.z,0.)/22.)*(1.-max(n.z,0.));
     c*=mix(.66,1.,clamp(vL.z/4.,0.,1.));
-    gl_FragColor=vec4(mix(c,dunst(r),nebel(d)),1.);
+    gl_FragColor=vec4(mix(schleier(c,vP),dunst(r),nebel(d)),1.);
   }`;
 // Autos: Bild der Vorlage, Lichter leuchten, Räder drehen sich
 export const AUTO_V = `
@@ -87,9 +94,9 @@ export const AUTO_V = `
 export const AUTO_F = `varying vec3 vN; varying vec2 vU; varying vec3 vP; varying float vK; uniform sampler2D uTex; ${LICHT}
   void main(){ vec3 t=texture2D(uTex,vU).rgb, n=normalize(vN), r=vP-uCam; float d=length(r); r/=d; float s=schatten(vP,n); vec3 c=beleuchte(t*1.25+.015,n,s); c+=dunst(reflect(r,n))*(.05+.22*pow(1.-max(dot(-r,n),0.),3.));
     if(vK>.5&&vK<1.5) c=mix(c,vec3(.80,.93,1.)*1.2,smoothstep(.62,.85,t.b)*step(t.r+.02,t.b)); if(vK>1.5&&vK<2.5) c=mix(c,vec3(1.,.13,.10)*1.15,smoothstep(.55,.8,t.r)*(1.-smoothstep(.2,.38,t.g)));
-    gl_FragColor=vec4(mix(c,dunst(r),nebel(d)),1.); }`;
+    gl_FragColor=vec4(mix(schleier(c,vP),dunst(r),nebel(d)),1.); }`;
 export const AUTOS_V = `varying vec2 vQ; varying vec3 vP; void main(){ vQ=uv*2.-1.; vec4 w=modelMatrix*instanceMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
-export const AUTOS_F = `varying vec2 vQ; varying vec3 vP; ${BASIS} void main(){ vec2 q=smoothstep(vec2(1.),vec2(.45),abs(vQ)); gl_FragColor=vec4(.06,.03,.16,q.x*q.y*.62*(1.-nebel(length(uCam-vP)))); }`;
+export const AUTOS_F = `varying vec2 vQ; varying vec3 vP; ${BASIS} void main(){ vec2 q=smoothstep(vec2(1.),vec2(.45),abs(vQ)); gl_FragColor=vec4(.06,.03,.16,q.x*q.y*.62*(1.-nebel(length(uCam-vP)))*(1.-min(decke(vP).x,1.))); }`;
 export const TIEFE_V = `
   uniform float uHoch;
   #ifdef BAUM
@@ -106,7 +113,7 @@ export const BSCH_F = `varying vec3 vP; ${LICHT} void main(){ float s=1.-schatte
 export const BAUM_V = `
   attribute vec4 aBaum; attribute vec3 aFarbe; varying vec3 vN; varying vec3 vC; varying vec3 vP; uniform float uHoch;
   void main(){ float w=aBaum.w*6.283; mat2 r=mat2(cos(w),-sin(w),sin(w),cos(w)); vN=normalize(vec3(r*normal.xy,normal.z)); vec3 p=position; p.xy=r*p.xy; p.z*=.85+.4*fract(aBaum.w*7.); p=p*aBaum.z*uHoch+vec3(aBaum.xy,0.); float f=fract(aBaum.w*13.); vC=aFarbe*mix(vec3(.78,.98,.86),f>.86?vec3(1.9,1.0,.55):vec3(1.25,1.06,.70),f); vec4 q=modelMatrix*vec4(p,1.); vP=q.xyz; gl_Position=projectionMatrix*viewMatrix*q; }`;
-export const BAUM_F = `varying vec3 vN; varying vec3 vC; varying vec3 vP; ${LICHT} void main(){ vec3 v=uCam-vP; float d=length(v); vec3 n=normalize(vN); float s=schatten(vP,n); vec3 c=beleuchte(vC,n,s); c+=vC*vec3(1.,.72,.25)*.35*pow(max(dot(v/d,-uSonne),0.),3.)*s; gl_FragColor=vec4(mix(c,dunst(-v/d),nebel(d)),1.); }`;
+export const BAUM_F = `varying vec3 vN; varying vec3 vC; varying vec3 vP; ${LICHT} void main(){ vec3 v=uCam-vP; float d=length(v); vec3 n=normalize(vN); float s=schatten(vP,n); vec3 c=beleuchte(vC,n,s); c+=vC*vec3(1.,.72,.25)*.35*pow(max(dot(v/d,-uSonne),0.),3.)*s; gl_FragColor=vec4(mix(schleier(c,vP),dunst(-v/d),nebel(d)),1.); }`;
 export const BODEN_V = `uniform vec2 uVer; uniform float uMass; varying vec2 vW; varying vec3 vP; void main(){ vW=position.xy*uMass+uVer; vec4 w=modelMatrix*vec4(position.xy,0.,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
 // Felder: unregelmäßige Parzellen mit Saatreihen, Raps, Korn und Wiese
 export const ACKER_F = `varying vec2 vW; varying vec3 vP; ${LICHT}
@@ -136,6 +143,7 @@ export const STR_F = `varying vec4 vS; varying float vE; varying vec3 vP; varyin
     else { float g=rausch(vL*.8)*.5+rausch(vL*7.)*.5*nah; c=vec3(.235,.205,.29)*(.86+.28*g); float nass=smoothstep(.42,.66,rausch(vL*.16)*.65+rausch(vL*.5)*.35); vec3 refl=reflect(-r,vec3(0.,0.,1.)); vec3 hi=mix(dunst(refl),vec3(.52,.36,.70),smoothstep(0.,.8,refl.z)); c=mix(c,hi,(.10+.42*nass)*(.30+.70*pow(1.-max(r.z,0.),2.)));
       float e=min(vS.y,vS.w-vS.y); if(vE<.5&&e>9.&&vS.z>3.7){ float m=(1.-smoothstep(.09,.09+w,abs(vS.x)))*step(.45,fract(vS.y/7.)); float rl=(vS.z>4.2?1.:0.)*(1.-smoothstep(.07,.07+w,abs(abs(vS.x)-vS.z+.35))); c=mix(c,vec3(.98,.90,.80),max(m,rl*.7)*(1.-clamp(w*1.3-.2,0.,1.))*.9); } }
     gl_FragColor=vec4(c,1.); }`;
+export const DECKE_F = `varying vec3 vP; ${BASIS} void main(){ vec3 r=vP-uCam; float d=length(r); vec2 a=decke(vec3(vP.xy,0.)); if(a.x<.004) discard; gl_FragColor=vec4(mix(schwaden(a.y),dunst(r/d),nebel(d)),min(a.x,1.)); }`;
 export const HIMMEL_V = `attribute vec3 aStrahl; varying vec3 vR; varying vec2 vS; void main(){ vR=aStrahl; vS=position.xy; gl_Position=vec4(position.xy,0.,1.); }`;
 export const HIMMEL_F = `varying vec3 vR; varying vec2 vS; uniform float uUebersicht; ${LICHT}
   float fbm(vec2 p){ p=mod(p+300.,289.); float s=0.,a=.5; for(int i=0;i<5;i++){ s+=a*rausch(p); p=p*2.03+7.; a*=.5; } return s; }
@@ -145,10 +153,10 @@ export const HIMMEL_F = `varying vec3 vR; varying vec2 vS; uniform float uUebers
     float s=max(dot(r,uSonne),0.); c+=vec3(1.,.55,.25)*pow(s,7.)*.55; c=mix(c,vec3(1.,.95,.78)*1.3,smoothstep(.9975,.9985,s));
     vec2 w=r.xy/(y+.09)*.75; float f=fbm(w*vec2(1.1,2.)+uZeit*.004), f2=fbm((w+uSonne.xy*.12)*vec2(1.1,2.)+uZeit*.004); float wo=smoothstep(.44,.74,f); vec3 wf=mix(vec3(.66,.34,.62),vec3(1.,.66,.50),clamp(.5+(f-f2)*4.,0.,1.)); wf=mix(wf,vec3(1.,.86,.62),pow(s,2.)*.7); c=mix(c,wf,wo*.82*smoothstep(.0,.05,y)*(1.-smoothstep(.45,.9,y)));
     gl_FragColor=vec4(mix(du,c,smoothstep(0.,.03,y)*.9+.1),1.); }`;
-export const LAMPE_V = `uniform float uPx; varying float vA; ${BASIS} void main(){ vec4 w=modelMatrix*vec4(position.xy,5.5,1.); float d=length(uCam-w.xyz); vA=1.-nebel(d); gl_Position=projectionMatrix*viewMatrix*w; gl_PointSize=clamp(uPx*6.5/d,1.5,40.); }`;
+export const LAMPE_V = `uniform float uPx; varying float vA; ${BASIS} void main(){ vec4 w=modelMatrix*vec4(position.xy,5.5,1.); float d=length(uCam-w.xyz); vA=(1.-nebel(d))*(1.-.75*min(decke(w.xyz).x,1.)); gl_Position=projectionMatrix*viewMatrix*w; gl_PointSize=clamp(uPx*6.5/d,1.5,40.); }`;
 export const LAMPE_F = `varying float vA; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=exp(-d*d*5.)*.55+exp(-d*d*70.); if(d>1.) discard; gl_FragColor=vec4(vec3(1.,.72,.36)*a*vA,1.); }`;
 export const PFUETZE_V = `attribute vec2 aQ; varying vec2 vQ; varying vec3 vP; void main(){ vQ=aQ; vec4 w=modelMatrix*vec4(position.xy,.05,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
-export const PFUETZE_F = `varying vec2 vQ; varying vec3 vP; ${LICHT} void main(){ float d=length(vQ); gl_FragColor=vec4(vec3(1.,.62,.28)*.42*pow(max(1.-d,0.),1.7)*(1.-nebel(length(uCam-vP))),1.); }`;
+export const PFUETZE_F = `varying vec2 vQ; varying vec3 vP; ${LICHT} void main(){ float d=length(vQ); gl_FragColor=vec4(vec3(1.,.62,.28)*.42*pow(max(1.-d,0.),1.7)*(1.-nebel(length(uCam-vP)))*(1.-.8*min(decke(vP).x,1.)),1.); }`;
 export const SCHILD_V = `varying vec2 vQ; varying vec3 vP; void main(){ vQ=uv; vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
 export const SCHILD_F = `varying vec2 vQ; uniform sampler2D uTex; void main(){ vec4 t=texture2D(uTex,vQ); if(t.a<.02) discard; gl_FragColor=vec4(t.rgb,t.a); }`;
 export const STRAHL_F = `varying vec2 vQ; uniform vec3 uF; uniform float uZeit; void main(){ float a=pow(1.-vQ.y,1.6)*(.85+.15*sin(uZeit*2.)); gl_FragColor=vec4(uF*a*.24,1.); }`;

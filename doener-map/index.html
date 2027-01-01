@@ -126,7 +126,7 @@ footer{border-top:1px solid #222;padding:20px 0 40px;color:#8f897f;font-size:13p
 <div>
 <div class="eyebrow"><a href="../" style="color:inherit;text-decoration:none">← Level Up Your Taste</a> · Street-Food Schleswig-Holstein</div>
 <h1>Die Street-Food-Map</h1>
-<p class="lead">Ganz Schleswig-Holstein liegt im Nebel. Döner, Pizza, Burger, Bowl, Schnitzel und mehr: Jede Bewertung deckt einen Laden auf. Je mehr gute Bewertungen, desto höher sein Level. Die stärksten Läden besuchen wir für die nächste Folge.</p>
+<p class="lead">Ganz Deutschland liegt im Nebel. Döner, Pizza, Burger, Bowl, Schnitzel und mehr: Jede Bewertung deckt einen Laden auf. Je mehr gute Bewertungen, desto höher sein Level. Die stärksten Läden besuchen wir für die nächste Folge.</p>
 </div>
 <div class="stats">
 <div class="stat"><b id="sRev">8</b><span>von <span id="sAll">0</span> aufgedeckt</span><div class="xp" aria-hidden="true"><i id="sXp"></i></div></div>
@@ -136,11 +136,11 @@ footer{border-top:1px solid #222;padding:20px 0 40px;color:#8f897f;font-size:13p
 
 <main class="grid">
 <section aria-label="Karte">
-<div class="addbar"><span style="font-size:15px"><strong>Dein Lieblingsladen fehlt?</strong> <span class="muted">Schick ihn uns, wir tragen ihn ein.</span></span><a class="btn" id="addOpen" href="mailto:level.up.tasteman@gmail.com?subject=Neuer%20Laden%20f%C3%BCr%20die%20Street-Food-Map&body=Name%20des%20Ladens%3A%0AStra%C3%9Fe%20und%20Hausnummer%3A%0APLZ%20und%20Ort%3A%0AWas%20gibt%20es%20da%3F%20%28D%C3%B6ner%2C%20Pizza%2C%20Burger%2C%20Bowl%2C%20Schnitzel%2C%20Sonstiges%29%3A%0A">Laden vorschlagen</a></div>
+<div class="addbar"><span style="font-size:15px"><strong>Dein Lieblingsladen fehlt?</strong> <span class="muted">Schlag ihn vor, in ganz Deutschland. Wir prüfen ihn und schalten ihn frei.</span></span><a class="btn" id="addOpen" href="mailto:level.up.tasteman@gmail.com?subject=Neuer%20Laden%20f%C3%BCr%20die%20Street-Food-Map&body=Name%20des%20Ladens%3A%0AStra%C3%9Fe%20und%20Hausnummer%3A%0APLZ%20und%20Ort%3A%0AWas%20gibt%20es%20da%3F%20%28D%C3%B6ner%2C%20Pizza%2C%20Burger%2C%20Bowl%2C%20Schnitzel%2C%20Sonstiges%29%3A%0A">Laden vorschlagen</a></div>
 <div class="catbar" id="catbar" role="group" aria-label="Was möchtest du sehen?"></div>
 <div class="mapbox" id="mapbox">
 <div class="placing" id="placing" role="status"><span>Tipp auf die Karte, wo der Laden liegt. Zoom vorher ran, dann wird es genauer.</span><button type="button" id="placeCancel">Abbrechen</button></div>
-<div id="map" role="region" aria-label="Karte von Schleswig-Holstein mit Street-Food-Läden. Aufgedeckte Läden lichten den Nebel. Läden findest du auch über die Suche."></div>
+<div id="map" role="region" aria-label="Karte von Deutschland mit Street-Food-Läden. Bewertete Läden lichten den Nebel. Läden findest du auch über die Suche."></div>
 <div class="zoom"><button type="button" id="zin" aria-label="Hineinzoomen">+</button><button type="button" id="zout" aria-label="Herauszoomen">−</button><button type="button" id="zlinks" aria-label="Nach links drehen">↺</button><button type="button" id="zrechts" aria-label="Nach rechts drehen">↻</button><button type="button" id="zkipp" aria-label="Von oben oder schräg ansehen" style="font-size:15px">3D</button><button type="button" id="zvoll" aria-label="Karte im ganzen Fenster" aria-pressed="false">⤢</button></div>
 <details class="legend" open><summary>Legende</summary>
 <div class="lg-tm"><span class="ldot" style="border-color:#ff3f9e"></span>Level-Laden aus der Serie</div>
@@ -154,7 +154,7 @@ footer{border-top:1px solid #222;padding:20px 0 40px;color:#8f897f;font-size:13p
 <p id="kHinweis" hidden>Die Straßen und Häuser laden gerade nicht. Bitte versuch es gleich noch mal.</p>
 <div id="karteLaedt"><p>Die Karte lädt</p><span hidden>Alle Läden findest du trotzdem über die Suche. Dort kannst du sie auch bewerten.</span></div>
 </div>
-<p class="muted" style="margin-top:10px">Mit einem Finger verschieben, mit zwei Fingern zoomen, drehen und kippen. Tipp auf einen Laden, um ihn zu sehen. Jeder entdeckte Laden lichtet den Nebel im Umkreis von 30 km.</p>
+<p class="muted" style="margin-top:10px">Mit einem Finger verschieben, mit zwei Fingern zoomen, drehen und kippen. Tipp auf einen Laden, um ihn zu sehen. Jeder Laden, den die Community bewertet, lichtet den Nebel im Umkreis von 2 km.</p>
 </section>
 
 <aside class="side">
@@ -194,7 +194,7 @@ footer{border-top:1px solid #222;padding:20px 0 40px;color:#8f897f;font-size:13p
 <div><label class="lbl" for="adName">Name des Ladens</label><input type="text" id="adName" maxlength="80" required autocomplete="off"></div>
 <div><label class="lbl" for="adStr">Straße und Hausnummer</label><input type="text" id="adStr" maxlength="80" autocomplete="off" placeholder="z. B. Holtenauer Straße 12"></div>
 <div class="row" style="align-items:flex-start"><div style="flex:0 0 120px"><label class="lbl" for="adPlz">PLZ</label><input type="text" id="adPlz" maxlength="5" inputmode="numeric" autocomplete="off" placeholder="24103"></div><div style="flex:1 1 180px"><label class="lbl" for="adOrt">Ort</label><input type="text" id="adOrt" maxlength="60" required autocomplete="off" placeholder="z. B. Kiel"></div></div>
-<p class="muted" style="font-size:13px">Mit PLZ setzen wir den Punkt automatisch ungefähr an die richtige Stelle. Du kannst ihn danach noch verschieben.</p>
+<p class="muted" style="font-size:13px">Das geht in ganz Deutschland. Mit dem Ort setzen wir den Punkt ungefähr an die richtige Stelle. Wir prüfen jeden Laden, bevor ihn alle sehen.</p>
 <fieldset style="margin:0"><legend>Was gibt es da? <small>(mehrere möglich)</small></legend><div class="chips" id="adCats"></div></fieldset>
 <div id="adDupes"></div>
 <div class="row"><button class="btn" type="submit" id="adBtn">Laden auf die Karte setzen</button></div>
@@ -467,7 +467,7 @@ $('rate').addEventListener('submit',async e=>{
 let placing=null, myLaeden=null, myLaedenReady=false;
 const addDlg=$('addDlg');
 CATK.forEach(k=>{ const b=el('button',{type:'button',class:'chip','aria-pressed':'false',text:CATS[k].e+' '+CATS[k].n}); b.dataset.k=k; b.addEventListener('click',()=>b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'))); $('adCats').appendChild(b); });
-function openAdd(){ [...$('adCats').children].forEach(c=>c.setAttribute('aria-pressed',String(!!catF&&c.dataset.k===catF))); lastFocus=document.activeElement; $('adMsg').textContent=''; $('adDupes').textContent=''; addDlg.classList.add('open'); $('adName').focus(); }
+function openAdd(){ ladeOrte(); ladeGrenzen(); [...$('adCats').children].forEach(c=>c.setAttribute('aria-pressed',String(!!catF&&c.dataset.k===catF))); lastFocus=document.activeElement; $('adMsg').textContent=''; $('adDupes').textContent=''; addDlg.classList.add('open'); $('adName').focus(); }
 function closeAdd(){ addDlg.classList.remove('open'); }
 
 $('addClose').addEventListener('click',()=>{closeAdd(); if(lastFocus) lastFocus.focus();});
@@ -487,11 +487,24 @@ function dupes(){
 $('adName').addEventListener('input',dupes); $('adOrt').addEventListener('input',dupes);
 const GEO=JSON.parse(document.getElementById('geodata').textContent);
 const ORTE=new Map(Object.entries(GEO.orte).map(([k,v])=>[norm(k.replace(/\s*\(.*\)$/,'')),v]));
+// Orte in ganz Deutschland und die Landesgrenzen werden erst beim Eintragen geladen
+const ORTE_DE=new Map(), PLZ_SH=new Set(Object.keys(GEO.plz).map(x=>x.slice(0,3))); let orteDE=null, grenzen=null;
+const holeJson=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
+const ladeOrte=()=>orteDE||(orteDE=holeJson('orte.json').then(o=>{ if(!o){ orteDE=null; return; } for(const k in o) ORTE_DE.set(norm(k),o[k]); }));
+const ladeGrenzen=()=>grenzen||(grenzen=holeJson('3d/bundeslaender.json').then(g=>{ if(!g) grenzen=null; return g; }));
+// Kürzel des Bundeslands an dieser Stelle, '' außerhalb von Deutschland, null wenn die Grenzen nicht geladen sind
+async function landAn(lon,lat){
+  const g=await ladeGrenzen(); if(!g) return null;
+  const drin=r=>{ let i=false; for(let a=0,b=r.length-1;a<r.length;b=a++) if((r[a][1]>lat)!==(r[b][1]>lat)&&lon<(r[b][0]-r[a][0])*(lat-r[a][1])/(r[b][1]-r[a][1])+r[a][0]) i=!i; return i; };
+  const f=g.features.find(x=>(x.geometry.type==='Polygon'?[x.geometry.coordinates]:x.geometry.coordinates).some(p=>drin(p[0])&&!p.slice(1).some(drin)));
+  return f?f.properties.k.slice(3):'';
+}
 function guessPos(plz,ort){
   plz=(plz||'').replace(/\D/g,'');
   if(plz.length===5&&GEO.plz[plz]) return {pos:GEO.plz[plz],how:'PLZ'};
   const o=norm((ort||'').replace(/\s*\(.*\)$/,'').trim());
-  if(ORTE.has(o)) return {pos:ORTE.get(o),how:'Ort'};
+  if(ORTE.has(o)&&(plz.length!==5||PLZ_SH.has(plz.slice(0,3)))) return {pos:ORTE.get(o),how:'Ort'};
+  if(ORTE_DE.has(o)) return {pos:ORTE_DE.get(o),how:'Ort'};
   if(plz.length>=3){ const k=Object.keys(GEO.plz).filter(x=>x.startsWith(plz.slice(0,3))); if(k.length){ const la=k.reduce((a,x)=>a+GEO.plz[x][0],0)/k.length, lo=k.reduce((a,x)=>a+GEO.plz[x][1],0)/k.length; return {pos:[la,lo],how:'PLZ-Bereich'}; } }
   return null;
 }
@@ -506,13 +519,13 @@ $('addForm').addEventListener('submit',async e=>{
   const shop={cats:adc,name:$('adName').value.trim().slice(0,80),ort:$('adOrt').value.trim().slice(0,60),addr:$('adStr').value.trim().slice(0,80),plz:$('adPlz').value.replace(/\D/g,'').slice(0,5)};
   if(!shop.name||!shop.ort){ m.textContent='Bitte Name und Ort angeben.'; return; }
   const id='fan_'+uid.replace(/[^A-Za-z0-9_-]/g,'')+'_'+Date.now().toString(36);
-  const g=guessPos(shop.plz,shop.ort);
+  await ladeOrte(); const g=guessPos(shop.plz,shop.ort);
   if(g){
     // small offset so several shops in one place don't sit on top of each other
     const j=()=>(Math.random()-.5)*0.004;
     Object.assign(shop,{lat:+(g.pos[0]+j()).toFixed(5),lon:+(g.pos[1]+j()).toFixed(5),approx:g.how});
     $('adBtn').disabled=true;
-    if(window.SFM_SUGGEST){ const res=await window.SFM_SUGGEST(shop,m); $('adBtn').disabled=false; if(res){ $('addForm').reset(); closeAdd(); } return; }
+    if(window.SFM_SUGGEST){ shop.land=(await landAn(shop.lon,shop.lat))||''; const res=await window.SFM_SUGGEST(shop,m); $('adBtn').disabled=false; if(res){ $('addForm').reset(); closeAdd(); } return; }
     const ok=await saveFan(id,shop); $('adBtn').disabled=false;
     if(!ok){ m.textContent='Speichern hat nicht geklappt. Vielleicht fehlt dir die Berechtigung.'; return; }
     $('addForm').reset(); closeAdd(); centerOn(byId.get(id)); select(id,false); openRate(id);
@@ -533,7 +546,8 @@ async function saveFan(id,shop){
 }
 async function placeAt(ll){
   const lon=ll.lng, lat=ll.lat;
-  if(lon<7.8||lon>11.4||lat<53.3||lat>55.1||addSaving) return;
+  if(lon<5.8||lon>15.1||lat<47.2||lat>55.1||addSaving) return;
+  const land=await landAn(lon,lat); if(land===''){ $('placing').firstChild.textContent='Dieser Punkt liegt außerhalb von Deutschland. Tipp bitte auf eine Stelle in Deutschland.'; return; }
   addSaving=true;
   let id, shop;
   if(movingId){ id=movingId; shop=Object.assign({},myLaeden.shops[id]); delete shop.approx; }
@@ -541,7 +555,7 @@ async function placeAt(ll){
   else { addSaving=false; return; }
   shop.lat=+lat.toFixed(5); shop.lon=+lon.toFixed(5);
   const wasNew=!movingId;
-  if(wasNew&&window.SFM_SUGGEST){ const res=await window.SFM_SUGGEST(shop,$('placing').firstChild); addSaving=false; if(res){ stopPlacing(); $('addForm').reset(); } return; }
+  if(wasNew&&window.SFM_SUGGEST){ shop.land=land||''; const res=await window.SFM_SUGGEST(shop,$('placing').firstChild); addSaving=false; if(res){ stopPlacing(); $('addForm').reset(); } return; }
   const ok=await saveFan(id,shop); addSaving=false;
   if(!ok){ $('placing').firstChild.textContent='Speichern hat nicht geklappt. Vielleicht fehlt dir die Berechtigung.'; return; }
   stopPlacing(); if(wasNew) $('addForm').reset(); select(id,false); if(wasNew) openRate(id);

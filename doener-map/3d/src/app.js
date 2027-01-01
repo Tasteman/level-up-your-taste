@@ -1,7 +1,7 @@
 import { Szene, merc } from './szene.js';
 import { stil } from './stil.js';
 import { WAHRZEICHEN } from './wahrzeichen.js';
-import { nebelBild, NEBEL_ECKEN } from './nebel.js';
+import { nebelMaske } from './nebel.js';
 const ml = window.maplibregl, $ = id => document.getElementById(id);
 const mobil = matchMedia('(pointer:coarse)').matches || innerWidth < 760, ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const KAT = { d: '🥙', p: '🍕', b: '🍔', o: '🥗', s: '🍖', x: '🌮' }, ART = { L: '#ff3f9e', T: '#ffd400', F: '#a86bff', N: '#4fd1b5', G: '#c9bfd2' };
@@ -29,10 +29,8 @@ window.starteKarte3D = async function (box, o) {
   /* Nur zeichnen, solange die Karte zu sehen ist */
   new IntersectionObserver(e => { szene.pause = !e[e.length - 1].isIntersecting; if (!szene.pause) map.triggerRepaint(); }).observe(box);
 
-  /* Nebel über Schleswig-Holstein, liegt am Boden unter den Häusern */
-  const nebel = nebelBild(laender.features.find(f => f.properties.k === 'DE-SH').geometry, mobil ? 1024 : 1536);
-  map.addSource('nebel', { type: 'canvas', canvas: nebel.canvas, animate: false, coordinates: NEBEL_ECKEN });
-  map.addLayer({ id: 'nebel', type: 'raster', source: 'nebel', paint: { 'raster-fade-duration': 0, 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 5, .8, 7, .95, 9.5, .85, 12, .5, 14.5, .28, 17, .16] } }, '3d-haupt');
+  /* Nebel über ganz Deutschland */
+  const nebel = szene.nebelBau(nebelMaske(laender.features, mobil ? 2048 : 3072));
 
   /* Läden */
   const bild = (kat, art) => { const grau = art === 'G', c = document.createElement('canvas'); c.width = c.height = 88; const x = c.getContext('2d'), f = ART[art]; x.shadowColor = f; x.shadowBlur = grau ? 0 : 14; x.fillStyle = grau ? '#4a3d5c' : '#1d1030'; x.beginPath(); x.arc(44, 44, 27, 0, 7); x.fill(); x.lineWidth = grau ? 3 : 5; x.strokeStyle = f; x.stroke(); if (!grau) x.stroke(); x.shadowBlur = 0; x.globalAlpha = grau ? .6 : 1; x.font = '30px system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText(KAT[kat], 44, 46); map.addImage('l-' + kat + art, x.getImageData(0, 0, 88, 88), { pixelRatio: 2 }); };
@@ -92,7 +90,7 @@ window.starteKarte3D = async function (box, o) {
       map.getSource('laeden').setData(sammlung(f.filter(x => x.properties.art))); map.getSource('versteckt').setData(sammlung(f.filter(x => !x.properties.art)));
       const b = l.filter(s => s.boss); szene.levelAn = new Set(b.map(s => s.id)); if (b.length && !levelDa) { levelDa = true; document.fonts.load('40px Anton').catch(() => {}).then(() => szene.levelLaeden(b)); } map.triggerRepaint();
     },
-    nebel(p) { nebel.male(p); const q = map.getSource('nebel'); q.play(); q.pause(); map.triggerRepaint(); },
+    nebel(p) { nebel(p); },
     waehle(s) { map.getSource('wahl').setData(sammlung(s ? [feat(s.lon, s.lat, {})] : [])); },
     sicht([lat, lon], zoom) { flieg({ center: [lon, lat], zoom, pitch: zoom > 13 ? 60 : 45, maxDuration: 3500 }); },
     popupZu,

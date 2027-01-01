@@ -727,7 +727,7 @@ function buildFilters(){
 }
 
 // ---------- Community Map / My Taste Map / Tasteman Map ----------
-// Community Map: nur Fans decken auf (Fan-Bewertungen und von Fans eingetragene Läden).
+// Community Map: nur Bewertungen von Fans decken auf. Neue Läden liegen nach der Freischaltung im Nebel, bis sie jemand bewertet.
 // Level- und Tasteman-Läden bleiben als Punkte sichtbar, lichten dort aber keinen Nebel.
 // Tasteman Map: nur die Level-Läden und die vom Tasteman getesteten Läden.
 let MODE = 'all';
@@ -735,7 +735,7 @@ function myShopIds(){ const d = S.myDoc(); const set = new Set(); if(d && d.shop
 function isTasteman(s){ return !!(s.boss || S.TM[s.id]); }
 // Community Map: Level- und Tasteman-Läden zeigen kein L/T, sondern nur, was Fans dort gemacht haben.
 window.SFM_PINKIND = s => MODE === 'all' && isTasteman(s) ? (s.fan ? 'N' : S.agg(s.id) ? 'F' : '') : undefined;
-window.SFM_REVEAL = (s, base) => MODE === 'mine' ? myShopIds().has(s.id) : MODE === 'tm' ? isTasteman(s) : !!(s.fan || S.agg(s.id));
+window.SFM_REVEAL = (s, base) => MODE === 'mine' ? myShopIds().has(s.id) : MODE === 'tm' ? isTasteman(s) : !s.pending && !!S.agg(s.id);
 const modeBar = h('div', { class:'rpg-mode', role:'group', 'aria-label':'Kartenansicht' },
   h('button', { type:'button', 'aria-pressed':'true', 'data-m':'all', onclick:() => setMode('all') }, '🌍 Community Map'),
   h('button', { type:'button', 'aria-pressed':'false', 'data-m':'mine', onclick:() => setMode('mine') }, '🗺️ My Taste Map'),
@@ -876,7 +876,7 @@ window.SFM_SUGGEST = async (shop, msgEl) => {
   if(!ONLINE) return null;
   const say = t => { if(msgEl) msgEl.textContent = t; };
   try{
-    const res = await rpc('rpg_suggest_shop', { p: { name:shop.name, ort:shop.ort, addr:shop.addr, plz:shop.plz, cats:shop.cats, lat:shop.lat, lon:shop.lon } });
+    const res = await rpc('rpg_suggest_shop', { p: { name:shop.name, ort:shop.ort, addr:shop.addr, plz:shop.plz, cats:shop.cats, lat:shop.lat, lon:shop.lon, land:shop.land || '' } });
     if(res.duplicate){ say('Den gibt es schon: ' + res.name + '.'); if(S.byId.get(res.duplicate)) setTimeout(() => S.select(res.duplicate, true), 800); return null; }
     S.addShop(res.id, Object.assign({}, shop, { source:'fan' })); const s = S.byId.get(res.id); if(s){ s.pending = true; s.fan = false; }
     S.refresh(); S.select(res.id, true);
@@ -924,7 +924,7 @@ function shopBoard(def){
 function renderBoards(){
   boardCard.textContent = '';
   const def = LISTS.find(l => l[0] === LB.list), shops = S.SHOPS;
-  const lands = (CFG.lands || DEF.lands).filter(l => l.enabled), kreise = [...new Set(shops.filter(s => !LB.land || (s.land || 'SH') === LB.land).map(s => s.kreis).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de'));
+  const lands = (CFG.lands || DEF.lands).filter(l => l.enabled || shops.some(s => (s.land || 'SH') === l.code)), kreise = [...new Set(shops.filter(s => !LB.land || (s.land || 'SH') === LB.land).map(s => s.kreis).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de'));
   const orte = [...new Set(shops.filter(s => (!LB.kreis || s.kreis === LB.kreis) && (!LB.land || (s.land || 'SH') === LB.land)).map(s => s.ort).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de'));
   const sel = (label, val, opts, fn) => { const s = h('select', { 'aria-label':label, onchange:() => { fn(s.value); renderBoards(); } }, opts.map(([v, t]) => h('option', { value:v, selected: v === val || null }, t))); return s; };
   boardCard.append(h('div', { class:'eyebrow' }, 'Bestenlisten'), h('h2', { style:{ marginTop:'6px', fontSize:'24px' } }, def ? def[1] : 'Bestenliste'),

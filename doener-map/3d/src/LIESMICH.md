@@ -9,8 +9,10 @@
 `lib/` enthält MapLibre GL JS 5.24.2 (BSD-3-Clause). In `app.js` stecken three.js, earcut, pbf und @mapbox/vector-tile.
 
 Die Karte steckt in `doener-map/index.html`. `doener-map/karte.js` lädt sie nach und gibt Läden, Nebel und Auswahl weiter, `doener-map/karte.css` enthält das Aussehen.
-`nebel.js` zeichnet den Nebel, `koelnerdom.js` den Kölner Dom im Detail, `hohenzollernbruecke.js` die Hohenzollernbrücke. `doener-map/3d/index.html` leitet alte Links auf die Street-Food-Map um.
+`nebel.js` zeichnet die Nebelmaske für ganz Deutschland (den Dunst selbst rechnet `schleier` in `shader.js`), `koelnerdom.js` den Kölner Dom im Detail, `hohenzollernbruecke.js` die Hohenzollernbrücke. `doener-map/3d/index.html` leitet alte Links auf die Street-Food-Map um.
 
 Nach dem Bauen in `doener-map/karte.js` die Zahl hinter `app.js?v=` erhöhen, damit Browser die neue Fassung laden.
 
 `auto.js` baut das Street-Food-SUV, sein Aussehen kommt aus `../auto.webp` (Seite links, Seite rechts, oben, Front, Heck aus der Vorlage).
+
+`doener-map/orte.json` enthält rund 4.900 Orte in Deutschland mit Lage (aus OpenStreetMap über OpenFreeMap), damit vorgeschlagene Läden ungefähr an der richtigen Stelle landen.
