@@ -56,14 +56,14 @@ function loginForm(){
 }
 
 // ---------- Rahmen ----------
-const TABS = [['dash','Dashboard'],['anfragen','Anfragen'],['mod','Moderation'],['shops','Läden'],['users','Benutzer'],['ach','Erfolge'],['quests','Quests'],['settings','Einstellungen']];
+const TABS = [['dash','Dashboard'],['anfragen','Anfragen'],['feedback','Feedback'],['mod','Moderation'],['shops','Läden'],['users','Benutzer'],['ach','Erfolge'],['quests','Quests'],['settings','Einstellungen']];
 let pane;
 function shell(){
   app.textContent = '';
   const bar = h('div', { class:'tabs', role:'tablist' }, TABS.map(([k, l]) => h('button', { type:'button', role:'tab', 'data-k':k, 'aria-selected':'false', onclick:() => show(k) }, l)));
   pane = h('div'); app.append(bar, pane);
   const show = k => { [...bar.children].forEach(b => b.setAttribute('aria-selected', String(b.dataset.k === k))); pane.textContent = ''; history.replaceState(null, '', '#' + k);
-    ({ dash, anfragen, mod, shops, users, ach, quests, settings })[k]().catch(e => pane.appendChild(h('p', { class:'muted' }, 'Fehler: ' + e.message))); };
+    ({ dash, anfragen, feedback, mod, shops, users, ach, quests, settings })[k]().catch(e => pane.appendChild(h('p', { class:'muted' }, 'Fehler: ' + e.message))); };
   const first = (location.hash || '').slice(1);
   show(TABS.some(t => t[0] === first) ? first : 'dash');
 }
@@ -124,6 +124,26 @@ async function anfragen(){
         h('td', null, a.interesse.join(', '), a.nachricht ? h('div', { class:'muted', style:'white-space:pre-wrap' }, a.nachricht) : null),
         h('td', null, h('div', { class:'row' }, weiterleiten(a) ? h('a', { class:'btn small', style:'color:#111;text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box', href:opMail(a) }, 'An OP Solution weiterleiten') : null, act(a.status === 'neu' ? 'Erledigt' : 'Wieder öffnen', () => api('admin_anfrage_status', { p_id:a.id, p_status: a.status === 'neu' ? 'erledigt' : 'neu' })),
           h('button', { type:'button', class:'btn small red', onclick: async () => { if(!confirm('Diese Anfrage endgültig löschen?')) return; let ok = false; await run(msg, async () => { await api('admin_anfrage_loeschen', { p_id:a.id }); ok = true; }); if(ok) reload(); } }, 'Löschen')))))))) : h('p', { class:'muted' }, 'Noch keine Anfragen.')));
+}
+
+// ---------- Feedback von Besuchern (/feedback/) ----------
+async function feedback(){
+  const list = await api('admin_feedback'), msg = msgEl();
+  const reload = () => { pane.textContent = ''; return feedback(); };
+  const act = async fn => { let ok = false; await run(msg, async () => { await fn(); ok = true; }); if(ok) reload(); };
+  const art = { idee:'Verbesserung', fehler:'Fehler', frage:'Frage' };
+  const antwort = f => 'mailto:' + encodeURIComponent(f.email) + '?subject=' + encodeURIComponent('Deine Nachricht an Level Up Your Taste') +
+    '&body=' + encodeURIComponent('\r\n\r\nDeine Nachricht:\r\n' + f.nachricht.slice(0, 1000));
+  pane.append(h('div', { class:'card' }, h('h2', null, 'Feedback (' + list.filter(f => f.status === 'neu').length + ' neu)'), msg,
+    list.length ? h('div', { class:'tbl' }, h('table', null, h('thead', null, h('tr', null, ['Wann', 'Art', 'Nachricht', ''].map(x => h('th', null, x)))),
+      h('tbody', null, list.map(f => h('tr', null,
+        h('td', null, dt(f.created_at), h('div', null, h('span', { class:'pill ' + (f.status === 'neu' ? 'gold' : 'ok') }, f.status === 'neu' ? 'Neu' : 'Erledigt'))),
+        h('td', null, h('strong', null, art[f.art]), f.seite ? h('div', { class:'muted' }, f.seite) : null),
+        h('td', null, h('div', { style:'white-space:pre-wrap;overflow-wrap:anywhere' }, f.nachricht), f.email ? h('div', { class:'muted' }, f.email) : null),
+        h('td', null, h('div', { class:'row' },
+          f.email ? h('a', { class:'btn small', style:'color:#111;text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box', href:antwort(f) }, 'Antworten') : null,
+          h('button', { type:'button', class:'btn small ghost', onclick:() => act(() => api('admin_feedback_status', { p_id:f.id, p_status: f.status === 'neu' ? 'erledigt' : 'neu' })) }, f.status === 'neu' ? 'Erledigt' : 'Wieder öffnen'),
+          h('button', { type:'button', class:'btn small red', onclick:() => { if(confirm('Diese Nachricht endgültig löschen?')) act(() => api('admin_feedback_loeschen', { p_id:f.id })); } }, 'Löschen')))))))) : h('p', { class:'muted' }, 'Noch kein Feedback.')));
 }
 
 // ---------- Moderation ----------
