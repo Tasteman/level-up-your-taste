@@ -8,4 +8,7 @@
 
 `lib/` enthält MapLibre GL JS 5.24.2 (BSD-3-Clause). In `app.js` stecken three.js, earcut, pbf und @mapbox/vector-tile.
 
-Eine einzelne Datei zum Doppelklicken: `node einzeldatei.mjs ziel.html`
+Die Karte steckt in `doener-map/index.html`. `doener-map/karte.js` lädt sie nach und gibt Läden, Nebel und Auswahl weiter, `doener-map/karte.css` enthält das Aussehen.
+`nebel.js` zeichnet den Nebel, `koelnerdom.js` den Kölner Dom im Detail. `doener-map/3d/index.html` leitet alte Links auf die Street-Food-Map um.
+
+Nach dem Bauen in `doener-map/karte.js` die Zahl hinter `app.js?v=` erhöhen, damit Browser die neue Fassung laden.

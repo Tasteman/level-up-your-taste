@@ -1,0 +1,58 @@
+/* 3D-Karte in der Street-Food-Map */
+.mapbox{--tief:#1d1030;--pink:#ff3f9e;--hell:#fff4e6;position:relative;isolation:isolate;border:1px solid var(--line);border-radius:14px;overflow:hidden;color:var(--hell);height:min(78vh,760px);min-height:480px;background:linear-gradient(#2b2463,#9a4b9c 30%,#ff8e6b 48%,#74608c 50%)}
+.mapbox.voll{position:fixed;inset:0;z-index:15;height:auto;min-height:0;border:0;border-radius:0}
+body.karte-voll{overflow:hidden}
+#map{position:absolute;inset:0}
+.mapbox button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.zoom{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:4;display:grid;gap:8px}
+.zoom button{width:44px;height:44px;border:0;border-radius:8px;background:rgba(29,16,48,.88);color:var(--hell);font:700 20px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.zoom button:hover,.ziele button:hover{background:#3a1f5c}
+.ziele{position:absolute;left:0;right:0;bottom:calc(44px + env(safe-area-inset-bottom));z-index:3;display:flex;justify-content:center;gap:8px;padding:0 12px;pointer-events:none}
+.ziele button{pointer-events:auto;min-height:44px;padding:0 16px;border:0;border-radius:8px;background:rgba(29,16,48,.9);color:var(--hell);font:700 15px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.ziele #b-wz{background:var(--pink);color:#1d0518}
+.ziele #b-wz:hover{background:#ff6cb5}
+.kurz{display:none}
+#kOrt{position:absolute;right:18px;bottom:calc(106px + env(safe-area-inset-bottom));z-index:2;text-align:right;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
+#kOrt.an{opacity:1;transform:none}
+#kOrt b{display:block;font:400 clamp(30px,4.6vw,62px)/1.02 Anton,Impact,sans-serif;text-transform:uppercase;color:#ffd9a0;text-shadow:0 2px 0 #c0246f,0 4px 0 #5a1550,0 8px 26px rgba(50,8,70,.7)}
+#kOrt i{display:block;margin-top:6px;font-style:normal;font-weight:700;font-size:16px;text-shadow:0 1px 6px #2b0b40}
+#kListe{position:absolute;z-index:6;right:12px;top:12px;bottom:12px;width:min(340px,calc(100% - 24px));background:rgba(29,16,48,.97);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+#kListe[hidden]{display:none}
+#kListe header{display:flex;align-items:center;justify-content:space-between;padding:14px 10px 10px 18px}
+#kListe h2{margin:0;font-size:26px;color:#ffd28a}
+#kListeZu{width:44px;height:44px;border:0;background:none;color:inherit;font-size:24px;cursor:pointer}
+#kListeInhalt{overflow:auto;padding:0 8px 12px;overscroll-behavior:contain}
+#kListeInhalt button{display:flex;flex-direction:column;justify-content:center;gap:2px;width:100%;min-height:52px;padding:6px 10px;border:0;border-radius:8px;background:none;color:inherit;text-align:left;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
+#kListeInhalt button:hover{background:#3a1f5c}
+#kListeInhalt small{font-weight:500;font-size:13px;color:#d9c3e6}
+#karteLaedt{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;background:linear-gradient(#241a55,#8d3f92 55%,#ff8a63);transition:opacity .7s}
+#karteLaedt.weg{opacity:0;pointer-events:none}
+#karteLaedt p{margin:0;font:400 clamp(24px,4vw,42px)/1.15 Anton,Impact,sans-serif;text-transform:uppercase}
+#karteLaedt span{max-width:420px;line-height:1.5}
+#kHinweis{position:absolute;left:12px;right:68px;top:64px;z-index:4;margin:0;padding:12px 16px;border-radius:8px;background:#5a1550;font-size:14px}
+.legend{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top));z-index:4;background:rgba(29,16,48,.9);border-radius:8px;padding:0 14px;font-size:13px;color:#e6d6ee;max-width:min(280px,calc(100% - 80px))}
+.legend summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--hell);list-style:none;min-height:44px;display:flex;align-items:center}
+.legend summary::-webkit-details-marker{display:none}
+.legend[open]{padding-bottom:12px}
+.legend div{display:flex;align-items:center;gap:8px;padding:3px 0}
+.legend div[hidden]{display:none}
+.ldot{width:16px;height:16px;border-radius:50%;border:3px solid;background:var(--tief);flex:none}
+.placing{position:absolute;left:12px;right:68px;top:12px;z-index:5;background:var(--gold);color:#111;border-radius:10px;padding:12px 14px;font-weight:700;font-size:15px;display:none;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.placing.on{display:flex}
+.placing button{background:#111;color:var(--ink);border:0;border-radius:8px;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:44px}
+.mapbox.adding canvas{cursor:crosshair}
+.maplibregl-popup{z-index:2}
+.maplibregl-popup-content{background:var(--tief);color:var(--hell);border-radius:10px;padding:16px;font:14px/1.45 Inter,system-ui,sans-serif}
+.maplibregl-popup-close-button{width:40px;height:40px;font-size:22px;color:#fff}
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip{border-top-color:var(--tief)}
+.maplibregl-popup-anchor-top .maplibregl-popup-tip,.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,.maplibregl-popup-anchor-top-right .maplibregl-popup-tip{border-bottom-color:var(--tief)}
+.maplibregl-popup-anchor-left .maplibregl-popup-tip{border-right-color:var(--tief)}.maplibregl-popup-anchor-right .maplibregl-popup-tip{border-left-color:var(--tief)}
+.maplibregl-ctrl-attrib,.maplibregl-ctrl-attrib a{color:#222}
+.pop{display:flex;flex-direction:column;gap:6px;min-width:180px}
+.pop .muted{color:#d9c3e6}
+.pop strong{font-size:17px;padding-right:24px}
+.pop .btn{margin-top:4px;padding:10px 14px;font-size:14px}
+.popscore{font-weight:800;color:#ffd28a}
+@media (max-width:900px){.mapbox:not(.voll){height:72vh;min-height:420px}}
+@media (max-width:600px){.ziele{gap:6px;padding:0 8px}.ziele button{padding:0 10px;font-size:13px}.lang{display:none}.kurz{display:inline}#kListe{top:auto;left:12px;width:auto;height:80%}#kOrt{right:14px}}
+@media (prefers-reduced-motion:reduce){#kOrt,#karteLaedt{transition:none}}

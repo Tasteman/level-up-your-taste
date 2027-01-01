@@ -124,7 +124,7 @@ export class Szene {
       w.zeigen = zeigen; const S = s * w.s / k; for (const o of [w.k, w.t]) { o.visible = w.s > .02; o.position.set(x, y, 0); o.scale.setScalar(Math.max(S, 1e-6)); }
       w.oben = S * w.h;
     }
-    for (const l of this.level || []) { const k = m / proM(l.lat), S = Math.max(1, mpx * 62 / 30) / k; l.g.visible = l.licht.visible = z > 11.5; for (const g of [l.g, l.licht]) { g.position.set((l.mx - this.ur[0]) / m, -(l.my - this.ur[1]) / m, 0); g.scale.setScalar(S); } l.dreh.rotation.z = this.ruhig ? 0 : jetzt / 1400; l.schild.rotation.z = -this.map.getBearing() * D; }
+    for (const l of this.level || []) { const k = m / proM(l.lat), S = Math.max(1, mpx * 62 / 30) / k; l.g.visible = l.licht.visible = z > 11.5 && (!this.levelAn || this.levelAn.has(l.id)); for (const g of [l.g, l.licht]) { g.position.set((l.mx - this.ur[0]) / m, -(l.my - this.ur[1]) / m, 0); g.scale.setScalar(S); } l.dreh.rotation.z = this.ruhig ? 0 : jetzt / 1400; l.schild.rotation.z = -this.map.getBearing() * D; }
     this.autosFahren(z, jetzt); this.wachse = laeuft; this.zoom = z; this.sonneStellen(dist, z); for (const s of [this.boden, this.wege, this.schatten, this.haupt, this.licht]) s.updateMatrixWorld();
     this.laeuft = laeuft || (!this.ruhig && z >= 14.4);
   }
@@ -184,7 +184,7 @@ export class Szene {
       x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '150px Anton,Impact,sans-serif'; x.shadowColor = '#ff9a3c'; x.shadowBlur = 30; x.fillStyle = '#ffd27a'; x.fillText(s.boss.replace(' der Serie', '').toUpperCase(), 512, 135, 900); x.shadowColor = '#28e0d8'; x.fillStyle = '#c9fffb'; let n = 104; do { x.font = n + 'px Anton,Impact,sans-serif'; n -= 4; } while (x.measureText(s.name).width > 890 && n > 40); x.fillText(s.name, 512, 285);
       const tx = new THREE.CanvasTexture(c); tx.anisotropy = 4; const tafel = new THREE.Mesh(new THREE.PlaneGeometry(23, 9), new THREE.ShaderMaterial({ vertexShader: X.SCHILD_V, fragmentShader: X.SCHILD_F, uniforms: { uTex: { value: tx } }, side: THREE.DoubleSide, transparent: true })); tafel.rotation.x = Math.PI / 2; tafel.position.set(0, -1.3, 21); schild.add(tafel);
       const st = new THREE.Mesh(new THREE.CylinderGeometry(5, 3.2, 120, 20, 1, true), this.mStrahl = this.mStrahl || this.mat(X.SCHILD_V, X.STRAHL_F, { u: { uF: { value: new THREE.Vector3(1, .22, .62) } }, p: this.mPlus })); st.rotation.x = Math.PI / 2; st.position.z = 60; licht.add(st);
-      const sg = new THREE.Group(); this.haupt.add(g); this.licht.add(licht); const [mx, my] = merc(s.lon, s.lat); g.traverse(o => { o.frustumCulled = false; }); return { lat: s.lat, mx, my, g, licht, dreh, schild };
+      const sg = new THREE.Group(); this.haupt.add(g); this.licht.add(licht); const [mx, my] = merc(s.lon, s.lat); g.traverse(o => { o.frustumCulled = false; }); return { id: s.id, lat: s.lat, mx, my, g, licht, dreh, schild };
     }); this.map.triggerRepaint();
   }
 
@@ -194,7 +194,7 @@ export class Szene {
     const s = this; return {
       boden: { id: '3d-boden', type: 'custom', renderingMode: '2d', onAdd(m, gl) { s.an(gl); }, prerender(gl, a) { if (!a || !a.defaultProjectionData) return; s.vorbereiten(a); s.vorab(); s.bereit = true; }, render(gl, a) { if (!s.bereit) { s.vorbereiten(a); s.vorab(); } s.bereit = false; s.male([s.boden]); } },
       himmel: { id: '3d-himmel', type: 'custom', renderingMode: '2d', onAdd(m, gl) { s.an(gl); }, render() { s.male([s.wege, s.bodenSch, s.himmel]); } },
-      haupt: { id: '3d-haupt', type: 'custom', renderingMode: '3d', onAdd(m, gl) { s.an(gl); }, render() { s.male([s.haupt, s.licht]); s.glanz(); s.messen(); if (s.laeuft && !document.hidden) { if (!s.mobil) s.map.triggerRepaint(); else if (!s.takt) s.takt = setTimeout(() => { s.takt = 0; s.map.triggerRepaint(); }, 33); } } },
+      haupt: { id: '3d-haupt', type: 'custom', renderingMode: '3d', onAdd(m, gl) { s.an(gl); }, render() { s.male([s.haupt, s.licht]); s.glanz(); s.messen(); if (s.laeuft && !document.hidden && !s.pause) { if (!s.mobil) s.map.triggerRepaint(); else if (!s.takt) s.takt = setTimeout(() => { s.takt = 0; s.map.triggerRepaint(); }, 33); } } },
     };
   }
 }
