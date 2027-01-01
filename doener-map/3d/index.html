@@ -48,12 +48,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #hinweis{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:4;width:min(420px,90vw);margin:0;padding:12px 16px;border-radius:8px;background:#5a1550;font-size:14px}
 .maplibregl-popup-content{background:var(--tief);color:var(--hell);border-radius:10px;padding:16px;font:14px/1.45 Inter,system-ui,sans-serif}
 .maplibregl-popup-content strong{display:block;font-size:17px;padding-right:20px}
+.maplibregl-popup-content .boss{color:#ffd28a;font-weight:700}
 .maplibregl-popup-content .kat{margin-top:6px}
 .maplibregl-popup-content .knopf{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;padding:0 16px;border-radius:8px;background:var(--pink);color:#1d0518;font-weight:700;text-decoration:none}
 .maplibregl-popup-close-button{width:36px;height:36px;font-size:22px;color:#fff}
 .maplibregl-popup-anchor-bottom .maplibregl-popup-tip{border-top-color:var(--tief)}.maplibregl-popup-anchor-top .maplibregl-popup-tip{border-bottom-color:var(--tief)}.maplibregl-popup-anchor-left .maplibregl-popup-tip{border-right-color:var(--tief)}.maplibregl-popup-anchor-right .maplibregl-popup-tip{border-left-color:var(--tief)}
 .maplibregl-ctrl-attrib{color:#222}
-@media (max-width:600px){.unten{padding:0 8px;gap:6px}.unten button{padding:0 9px;font-size:13px}#ort{bottom:calc(112px + env(safe-area-inset-bottom));right:14px}#liste{top:auto;left:12px;width:auto;height:62vh}}
+@media (max-width:600px){.unten #b-sh span{display:none}.unten #b-sh::after{content:"."}.unten{padding:0 8px;gap:6px}.unten button{padding:0 9px;font-size:13px}#ort{bottom:calc(112px + env(safe-area-inset-bottom));right:14px}#liste{top:auto;left:12px;width:auto;height:62vh}}
 @media (prefers-reduced-motion:reduce){#ort,#laden{transition:none}}
 </style>
 </head>
@@ -62,7 +63,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div class="kopf"><a href="../">← Street-Food-Map</a><h1>Deutschland in 3D<span>Vorschau</span></h1></div>
 <div class="rechts"><button id="plus" type="button" aria-label="Näher ran">+</button><button id="minus" type="button" aria-label="Weiter weg">−</button><button id="links" type="button" aria-label="Nach links drehen">↺</button><button id="rechts" type="button" aria-label="Nach rechts drehen">↻</button><button id="kipp" type="button" aria-label="Zwischen 2D und 3D wechseln" style="font-size:15px">3D</button></div>
 <div id="ort" aria-live="polite"><b></b><i></i></div>
-<div class="unten"><button id="b-de" type="button">Deutschland</button><button id="b-sh" type="button">Schleswig-Holstein</button><button id="b-wz" type="button">Wahrzeichen</button></div>
+<div class="unten"><button id="b-de" type="button">Deutschland</button><button id="b-sh" type="button" aria-label="Schleswig-Holstein">Schleswig-H<span>olstein</span></button><button id="b-kiel" type="button">Kiel</button><button id="b-wz" type="button">Wahrzeichen</button></div>
 <section id="liste" hidden aria-label="Wahrzeichen"><header><h2>Wahrzeichen</h2><button id="liste-zu" type="button" aria-label="Liste schließen">×</button></header><div id="liste-inhalt"></div></section>
 <p id="hinweis" hidden>Die Straßen und Häuser laden gerade nicht. Bitte versuch es gleich noch mal.</p>
 <div id="laden"><p>Die Karte lädt</p></div>

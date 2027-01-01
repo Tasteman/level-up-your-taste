@@ -4,14 +4,14 @@ const hex = h => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
 export const KIND = { plain: 0, wohn: 1, glas: 2, glow: 3, dach: 4 };
 
 export class Bau {
-  constructor() { this.p = []; this.n = []; this.c = []; this.u = []; this.dx = 0; this.dy = 0; this.dz = 0; this.a = 0; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.u = []; this.w = []; this.dx = 0; this.dy = 0; this.dz = 0; this.a = 0; }
   // Verschiebung und Drehung (Grad gegen den Uhrzeiger) für alles, was in f gebaut wird
   at(x, y, z, a, f) {
     const s = [this.dx, this.dy, this.dz, this.a], r = this.a * Math.PI / 180;
     this.dx += x * Math.cos(r) - y * Math.sin(r); this.dy += x * Math.sin(r) + y * Math.cos(r); this.dz += z; this.a += a;
     f(this); [this.dx, this.dy, this.dz, this.a] = s; return this;
   }
-  tri(a, b, c, col, k = 0, ua, ub, uc) {
+  tri(a, b, c, col, k = 0, ua, ub, uc, W = [0, 0]) {
     const r = this.a * Math.PI / 180, co = Math.cos(r), si = Math.sin(r);
     const t = v => [this.dx + v[0] * co - v[1] * si, this.dy + v[0] * si + v[1] * co, this.dz + v[2]];
     const A = t(a), B = t(b), C = t(c);
@@ -20,12 +20,12 @@ export class Bau {
     if (l < 1e-9) return;
     const q = typeof col === 'number' ? hex(col) : col;
     [[A, ua || [0, A[2]]], [B, ub || [0, B[2]]], [C, uc || [0, C[2]]]].forEach(([v, w]) => {
-      this.p.push(...v); this.n.push(n[0] / l, n[1] / l, n[2] / l); this.c.push(...q, k); this.u.push(...w);
+      this.p.push(...v); this.n.push(n[0] / l, n[1] / l, n[2] / l); this.c.push(...q, k); this.u.push(...w); this.w.push(W[0] * 20, W[1] * 20);
     });
   }
   quad(a, b, c, d, col, k, w = 0, h = 0) {
-    const U = [[0, 0], [w, 0], [w, h], [0, h]], K = k === 1 || k === 2;
-    this.tri(a, b, c, col, k, ...(K ? [U[0], U[1], U[2]] : [])); this.tri(a, c, d, col, k, ...(K ? [U[0], U[2], U[3]] : []));
+    const U = [[0, 0], [w, 0], [w, h], [0, h]], K = k === 1 || k === 2 || k === 6, W = K ? [w, h] : undefined;
+    this.tri(a, b, c, col, k, ...(K ? [U[0], U[1], U[2], W] : [])); this.tri(a, c, d, col, k, ...(K ? [U[0], U[2], U[3], W] : []));
   }
   // Quader, Mitte unten bei x,y,z
   box(x, y, z, w, d, h, col, k = 0, top = col) {
@@ -91,6 +91,7 @@ function fernseh(b, h, prof, korb, mast = 0xe9e4ea) {
   const z = prof[prof.length - 1][1]; const m = h - z; for (let i = 0; i < 6; i++) b.rund(0, 0, z + m * i / 6, [[2.2 - i * .33, 0], [2 - i * .33, m / 6]], i % 2 ? 0xffffff : 0xff3c5a, 8, i === 5 ? 3 : 0);
 }
 function palast(b, l, d, h, wand, rf, k = 1) { b.box(0, 0, 0, l, d, h, wand, k); b.dach(0, 0, h, l, d, h * .4, rf, wand, .6); }
+function palme(b, x, y, h, k) { const n = 7, P = t => [x + Math.sin(k * 2.4) * 1.3 * t * t, y + Math.cos(k * 2.4) * 1.3 * t * t]; for (let i = 0; i < n; i++) { const [a, c] = P(i / n); b.rund(a, c, h * i / n, [[.42 - .02 * i, 0], [.30 - .015 * i, h / n + .05]], i % 2 ? 0xa97a55 : 0x946648, 7); } const [X, Y] = P(1); for (let i = 0; i < 11; i++) { const w = i / 11 * 6.2832 + k, dx = Math.cos(w), dy = Math.sin(w), q = [-dy, dx]; let v = null; for (let j = 0; j <= 5; j++) { const t = j / 5, r = 4.4 * t, z = h + 1.3 * Math.sin(t * 2.2) - 2.9 * t * t, br = .62 * Math.sin(Math.min(1, t * 1.15 + .12) * 2.9), m = [X + dx * r, Y + dy * r, z + .25], L = [X + dx * r + q[0] * br, Y + dy * r + q[1] * br, z], R = [X + dx * r - q[0] * br, Y + dy * r - q[1] * br, z]; if (v) { const f = i % 2 ? 0x3f9a5a : 0x58b061; b.quad(v[0], m, L, v[1], f); b.quad(v[0], m, R, v[2], f); } v = [m, L, R]; } } }
 function zwiebel(b, x, y, z, r, col) { b.rund(x, y, z, [[r, 0], [r * 1.25, r * .5], [r * 1.2, r], [r * .7, r * 1.7], [r * .25, r * 2.2], [r * .1, r * 3.2], [0, r * 4]], col, 14); }
 function zinnen(b, x0, y0, x1, y1, z, col) { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round(L / 3)); for (let i = 0; i <= n; i++) b.box(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, z, 1.4, 1.4, 1.6, col); }
 
@@ -135,7 +136,18 @@ const M = {
   laboe(b) { b.fels(0, 0, 0, 46, 46, 8, 0x7d8f5b, 0x8fa564, 2, 2, .8); b.at(0, 0, 8, 0, c => { const P = [[-9, -7, 9, 7], [-8, -6, 8, 6]], n = 12; for (let i = 0; i < n; i++) { const t = i / n, g = 72 / n, k = 5 + 3 * Math.pow(t, 2.2), l = 12 + 7 * Math.pow(t, 2.4); c.box(-4 * Math.pow(t, 2), 0, i * g, l, k * 1.5, g + .01, i % 2 ? 0xa4493a : 0xb2543f); } c.box(-5, 0, 72, 19, 12, 3, 0x7e382f); c.box(-5, 0, 66, 19.6, 11, 2, 0xffc46b, 3); }); b.rund(-50, 0, 0, [[22, 0], [22, 4]], 0xb9a08c, 20); },
   westerhever(b) { b.fels(0, 0, 0, 52, 40, 4, 0x8aa35a, 0x9ab868, 3, 1, .8); b.at(0, 0, 4, 0, c => { leuchtturm(c, 4.6, 41, 0xe23b45, 0xfff4ee, 7); for (const s of [-1, 1]) { c.box(0, s * 21, 0, 9, 14, 4, 0xa84a3b, 1); c.at(0, s * 21, 4, 90, d => d.dach(0, 0, 0, 14, 9, 6, 0x6d3c3c, 0xa84a3b, .6)); } }); },
   arkona(b) { b.fels(0, 0, 0, 40, 34, 6, 0xf2ead9, 0x8fae62, 5, 2, .9); b.at(-10, 0, 6, 0, c => leuchtturm(c, 5, 35, 0xb5493a, 0xc55b45, 6)); b.at(12, 6, 6, 0, c => { c.box(0, 0, 0, 9, 9, 15, 0xa4483a, 1); c.box(0, 0, 15, 6, 6, 4, 0xffd98a, 3); c.spitze(0, 0, 19, 4, 3, 0x333344, 8); }); },
-  kielRathaus(b) { b.box(0, 0, 0, 66, 72, 22, 0xd8b692, 1); b.at(0, 0, 22, 90, c => c.dach(0, 0, 0, 72, 66, 11, 0x9c4a3c, 0xd8b692)); b.box(36, 12, 0, 12, 12, 78, 0xd0a67e); for (const s of [-1, 1]) { b.box(36 + s * 6.1, 12, 64, .5, 7, 7, ST.gold, 3); b.box(36, 12 + s * 6.1, 64, 7, .5, 7, ST.gold, 3); } b.rund(36, 12, 78, [[6, 0], [5, 6], [5, 10], [6, 10], [3, 16], [0, 28]], ST.kupfer, 8); },
+  kielRathaus(b) { // nur der Turm, das Rathaus selbst kommt mit echtem Grundriss aus OpenStreetMap
+    const w = 0xc98f6c, h = 0xe6c3a0; b.box(0, 0, 0, 12.4, 12.4, 62, w, 8); for (const x of [-1, 1]) for (const y of [-1, 1]) b.box(x * 5.8, y * 5.8, 0, 1.6, 1.6, 64, h); for (const z of [26, 45, 62]) b.box(0, 0, z, 13.6, 13.6, .9, h);
+    for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { for (let i = 0; i < 5; i++) b.box(x * 6.25, y * 6.25, 29 + i * 3.2, y ? .9 : .2, x ? .9 : .2, 2, 0xffb95e, 3); b.at(x * 6.35, y * 6.35, 54, 0, c => { for (let i = 0; i < 18; i++) { const A = i / 18 * 6.2832, B = (i + 1) / 18 * 6.2832, f = (a, r, o) => x ? [o * x, r * Math.cos(a), r * Math.sin(a)] : [r * Math.cos(a), o * y, r * Math.sin(a)]; c.tri([0, 0, 0].map((v, k) => k === (x ? 0 : 1) ? .15 * (x || y) : 0), f(A, 3.5, .15), f(B, 3.5, .15), 0xfff0cf, 3); c.quad(f(A, 3.5, .3), f(B, 3.5, .3), f(B, 4.1, .3), f(A, 4.1, .3), 0x5a3a44); } const z = (a, l) => { const d = [Math.cos(a), Math.sin(a)], n = [-d[1] * .18, d[0] * .18], f = (u, v) => x ? [.35 * x, u, v] : [u, .35 * y, v]; c.quad(f(-n[0], -n[1]), f(n[0], n[1]), f(n[0] + d[0] * l, n[1] + d[1] * l), f(-n[0] + d[0] * l, -n[1] + d[1] * l), 0x2a1830); }; z(1.1, 2.2); z(2.5, 3); }); }
+    for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let i = 0; i < 4; i++) b.box(x * 5.2 + (y ? -4.2 + i * 2.8 : 0), y * 5.2 + (x ? -4.2 + i * 2.8 : 0), 62.9, 1, 1, 8, h); b.box(0, 0, 62.9, 7, 7, 8, 0xffb060, 3); b.box(0, 0, 70.9, 13.8, 13.8, 1.4, h); zinnen(b, -6, -6, 6, -6, 72.3, h); zinnen(b, -6, 6, 6, 6, 72.3, h); zinnen(b, -6, -6, -6, 6, 72.3, h); zinnen(b, 6, -6, 6, 6, 72.3, h);
+    b.rund(0, 0, 72.3, [[6.6, 0], [5.6, 6], [4.4, 7], [4.4, 11]], ST.kupfer, 8, 0, Math.PI / 8); b.rund(0, 0, 83.3, [[4.9, 0], [0, 19]], ST.kupfer, 8, 4, Math.PI / 8); b.rund(0, 0, 101, [[.5, 0], [.8, 1], [.1, 2], [.1, 5]], ST.gold, 8, 3); },
+  kielNikolai(b) { b.at(0, 0, 0, 0, c => { c.box(5, 0, 0, 44, 24, 13, 0xa9584a, 8); c.box(5, 0, 0, 44, 14, 19, 0xa9584a, 8); c.dach(5, 0, 19, 44, 15, 12, ST.kupfer, 0xa9584a, .4); for (const s of [-1, 1]) { for (let i = 0; i < 6; i++) { c.box(-13 + i * 7, s * 12.1, 3, 2, .3, 8, 0xffb95e, 3); c.box(-9.6 + i * 7, s * 12.6, 0, 1.2, 1.6, 12, 0x9c4f43); } c.quad([-17, s * 12.4, 13], [27, s * 12.4, 13], [27, s * 7, 18], [-17, s * 7, 18], ST.kupfer, 4); } c.rund(27, 0, 0, [[7, 0], [7, 19], [0, 29]], 0xa9584a, 8); c.box(-23, 0, 0, 12, 12, 42, 0xa9584a, 8); for (let i = 1; i < 4; i++) for (const [x, y] of [[-1, 0], [0, 1], [0, -1]]) c.box(-23 + x * 6.1, y * 6.1, i * 10 + 2, y ? 2.4 : .3, x ? 2.4 : .3, 6, 0xffb95e, 3); c.rund(-23, 0, 42, [[7, 0], [5.4, 5], [0, 32]], ST.kupfer, 8, 4, Math.PI / 8); c.spitze(-23, 0, 74, .4, 4, ST.gold, 6); }); },
+  werftkran(b) { const c = 0x2f8fd8, h = 64; for (const x of [-52, 52]) { for (const y of [-9, 9]) { const o = x < 0 ? 1 : .45; b.box(x, y, 0, 5 * o, 3 * o, h, c); } b.box(x, 0, 1, 6, 24, 3, 0xffc23d); for (let i = 1; i < 4; i++) b.box(x, 0, i * 16, 2, 18, 1.4, c); } b.box(0, 0, h, 124, 13, 8, c); b.box(0, 0, h + 8, 124, 2, 1.4, 0xffffff); for (let i = 0; i < 9; i++) b.box(-56 + i * 14, 0, h + 9.4, .5, .5, 1.4, 0xff3c5a, 3); for (const x of [-18, 16]) { b.box(x, 0, h - 5, 9, 15, 5, 0xffc23d); for (const y of [-4, 4]) b.box(x, y, 30, .3, .3, h - 35, 0x3a3048); b.box(x, 0, 27, 4, 10, 3, 0xffc23d); } for (const s of [-1, 1]) for (let i = 0; i < 20; i++) b.box(-57 + i * 6, s * 6.6, h + 3, 2.4, .2, 1.1, 0xfff0c8, 3); },
+  faehre(b) { const w = 0xfbf4f0; const rumpf = (z0, z1, br, l, col, bug) => { const P = z => { const f = .86 + .14 * (z / 14); return [[-l / 2, -br / 2 * f], [l * .30, -br / 2 * f], [l * .44, -br * .30 * f], [l / 2 * (bug ? .94 + .06 * z / 14 : 1), 0], [l * .44, br * .30 * f], [l * .30, br / 2 * f], [-l / 2, br / 2 * f]].map(p => [...p, z]); }, A = P(z0), B = P(z1); A.forEach((a, i) => { const k = (i + 1) % 7; b.quad(a, A[k], B[k], B[i], col); }); for (let i = 1; i < 6; i++) b.tri(B[0], B[i], B[i + 1], 0xd9c9c4); };
+    rumpf(-2, 5, 33, 205, 0x2b3f86, 1); rumpf(5, 15, 34, 208, w, 1); for (let d = 0; d < 6; d++) { const l = 168 - d * 9, x = -12 - d * 1.5; b.box(x, 0, 15 + d * 3.1, l, 32 - d * .8, 3.1, w); for (const s of [-1, 1]) for (let i = 0; i < l / 3.4 - 1; i++) b.box(x - l / 2 + 3 + i * 3.4, s * (16 - d * .4 + .05), 15.9 + d * 3.1, 1.8, .2, 1.4, (i * 7 + d * 5) % 4 ? 0xffd08a : 0x4b4668, (i * 7 + d * 5) % 4 ? 3 : 0); } for (const s of [-1, 1]) { for (let i = 0; i < 7; i++) b.box(-62 + i * 17, s * 17, 15.4, 9, 2, 2.4, 0xff8a3c); for (let i = 0; i < 46; i++) b.box(-92 + i * 3.6, s * 17.1, 10, 1, .2, 1, 0xffd08a, 3); } b.box(60, 0, 30, 13, 30, 4, w); b.box(66.6, 0, 31.3, .3, 27, 1.7, 0x3c5f9c); b.box(-46, 0, 33, 20, 12, 11, 0x2b3f86); b.box(-46, 0, 38, 20.4, 12.4, 2.6, 0xff4f6e); b.box(8, 0, 33, 26, 13, 1.2, 0x35c6d0, 3); b.rund(40, 0, 33, [[.5, 0], [.3, 14]], w, 6); },
+  segler(b) { for (let i = 0; i < 9; i++) { const x = (i % 3 - 1) * 95 + (i * 53 % 60) - 30, y = (Math.floor(i / 3) - 1) * 120 + (i * 37 % 70) - 35; b.at(x, y, 0, i * 23 % 60, c => { const f = [0xff4f8a, 0xffb13c, 0xffffff, 0x35c6d0, 0xfff1dc][i % 5]; for (const s of [-1, 1]) { c.quad([-5, 0, -.4], [5.6, 0, .2], [5.6, 0, 1.6], [-5, s * 1.7, 1.3], 0xfaf0ea); c.quad([-5, s * 1.7, 1.3], [1, s * 1.7, 1.4], [5.6, 0, 1.6], [-5, 0, 1.3], 0xd9a878); } c.box(.4, 0, 1, .18, .18, 14, 0xe8dcd6); c.tri([.2, 0, 2.6], [-5, .9, 2.8], [.2, 0, 14.6], f); c.tri([.7, 0, 2.2], [5.4, .5, 1.8], [.6, 0, 12.6], 0xfff6ec); }); } },
+  spiess(b) { const F = [0xa85a32, 0xc2713c, 0x8f4628, 0xb8663a]; b.rund(0, 0, -5, [[.3, 0], [.3, 12]], 0xd9d3dc, 8); for (let i = 0; i < 9; i++) { const r = 1.6 + 1.5 * Math.sin((i + 1.4) / 10 * 2.5), q = 1.6 + 1.5 * Math.sin((i + 2.4) / 10 * 2.5); b.rund((i % 3 - 1) * .1, (i % 2) * .12, -3.6 + i * .95, [[r * .92, 0], [r * 1.08, .2], [q * 1.05, .75], [q * .9, .95]], F[i % 4], 14, 0, i); } b.rund(0, 0, 5, [[1.2, 0], [1.5, .5], [.6, 1.1], [0, 1.3]], 0xe8b23c, 12); b.rund(0, 0, 6.3, [[.9, 0], [1, .6], [0, 1.3]], 0xe2433a, 12); b.rund(0, 0, -4.2, [[3.2, 0], [3.2, .4], [0, .41]], 0xd9d3dc, 20); },
+  ladenfuss(b) { b.rund(0, 0, 0, [[.45, 0], [.3, 28]], 0x2a1c42, 10); b.rund(0, 0, 0, [[6, 0], [6, .3], [5.4, .3]], 0xff3f9e, 32, 3); b.rund(0, 0, 0, [[5.4, 0], [5.4, .25], [0, .26]], 0x2a1c42, 32); for (let i = 0; i < 3; i++) palme(b, 7.6 * Math.cos(i * 2.1 + .5), 7.6 * Math.sin(i * 2.1 + .5), 8.5 + i * 1.3, i); },
   gluecksburg(b) { b.rund(0, 0, 0, [[62, 0], [62, .6]], 0x4fb3c9, 28); b.box(0, 0, .6, 42, 42, 2, 0xb9a79a); for (const x of [-1, 0, 1]) { b.box(x * 11, 0, 2, 10.6, 32, 15, ST.weiss, 1); b.at(x * 11, 0, 17, 90, c => c.dach(0, 0, 0, 32, 10.6, 9, ST.ziegel, ST.weiss)); } for (const x of [-1, 1]) for (const y of [-1, 1]) b.turm(x * 17, y * 17, 2, 4.6, 19, ST.weiss, 0x59607a, 11, 8, 1); },
   gottorf(b) { b.rund(0, 0, 0, [[95, 0], [95, .6]], 0x4fb3c9, 28); b.at(0, 0, .6, 0, c => { c.rund(0, 0, 0, [[78, 0], [78, 1]], 0x8fb060, 24); palast(c, 110, 17, 18, ST.weiss, 0x6d4650); c.at(-44, 24, 0, 90, d => palast(d, 50, 16, 16, ST.weiss, 0x6d4650)); c.at(30, 24, 0, 90, d => palast(d, 50, 16, 16, ST.weiss, 0x6d4650)); c.box(0, -4, 0, 13, 13, 34, ST.weiss, 1); c.rund(0, -4, 34, [[7, 0], [6, 5], [3, 7], [3, 12], [4, 12], [0, 24]], 0x59607a, 8); }); },
   langeAnna(b) { b.fels(0, 0, -2, 15, 12, 49, 0xd0745c, 0x8fae62, 2, 9, .72); b.at(44, -52, 0, 0, c => c.fels(0, 0, -2, 46, 38, 44, 0xc86a54, 0x8fbe62, 4, 8, .9)); },
@@ -215,7 +227,9 @@ export const WAHRZEICHEN = [
   ['hohenzollern', 'Burg Hohenzollern', 'Hechingen', 48.32306, 8.9675, 1, 0, -30, 75],
   ['magdeburg', 'Magdeburger Dom', 'Magdeburg', 52.12472, 11.63472, 1, 11, -5, 0],
   ['zollverein', 'Zeche Zollverein', 'Essen', 51.48639, 7.04361, 2, 0, 0, 0],
-  ['kielRathaus', 'Kieler Rathaus', 'Kiel', 54.32289, 10.13245, 2, -133, 31, -68],
+  ['kielRathaus', 'Kieler Rathaus', 'Kiel', 54.32244, 10.13233, 2, 47, 0, 0],
+  ['kielNikolai', 'St.-Nikolai-Kirche', 'Kiel', 54.3228, 10.13995, 3, 0, 23, 0],
+  ['werftkran', 'Werftkran', 'Kiel', 54.3190, 10.15237, 3, -22, 0, 0],
   ['gluecksburg', 'Schloss Glücksburg', 'Glücksburg', 54.83194, 9.54361, 2, 25, -8, 2],
   ['gottorf', 'Schloss Gottorf', 'Schleswig', 54.51167, 9.54139, 2, -6, -2, -3],
   ['bastei', 'Bastei', 'Sächsische Schweiz', 50.96194, 14.07306, 2, 20, 0, 0],
@@ -236,5 +250,8 @@ export const WAHRZEICHEN = [
   ['allianzArena', 'Allianz Arena', 'München', 48.21878, 11.62472, 3, 90, 3, 2],
   ['messeturm', 'Messeturm', 'Frankfurt am Main', 50.11222, 8.65278, 3, 0, -4, 22],
 ].map(([id, name, ort, lat, lon, stufe, rot, ost, nord]) => ({ id, name, ort, stufe, rot, lat: lat + nord / 111195, lon: lon + ost / (111195 * Math.cos(lat * Math.PI / 180)), nurFern: id === 'frankfurt' }));
+
+// Ohne Namen auf der Karte: Schiffe und Segelboote in der Kieler Förde
+export const DEKO = [['faehre', 54.31771, 10.13953, -46, 'f1'], ['faehre', 54.31988, 10.14152, -46, 'f2'], ['segler', 54.3345, 10.1620, 0, 's1'], ['segler', 54.3460, 10.1700, 40, 's2'], ['segler', 54.3290, 10.1560, 110, 's3']].map(([id, lat, lon, rot]) => ({ id, lat, lon, rot, name: '', ort: '', stufe: 9, deko: true }));
 
 export function baue(id) { const b = new Bau(); M[id](b); return b; }

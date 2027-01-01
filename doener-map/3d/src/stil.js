@@ -6,7 +6,7 @@ const offen = ['!=', ['get', 'brunnel'], 'tunnel'];
 const NAME = ['coalesce', ['get', 'name:de'], ['get', 'name']];
 
 export function stil(laender, orte) {
-  const S = 'osm', strasse = (id, kl, farbe, breite, o = {}) => ({ id, type: 'line', source: S, 'source-layer': 'transportation', minzoom: o.min || 5, filter: ['all', IN(...kl), offen], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': farbe, 'line-width': ze(...breite), ...(o.paint || {}) } });
+  const S = 'osm', strasse = (id, kl, farbe, breite, o = {}) => ({ id, type: 'line', source: S, 'source-layer': 'transportation', minzoom: o.min || 5, maxzoom: o.max || 24, filter: ['all', IN(...kl), offen], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': farbe, 'line-width': o.m ? ['interpolate', ['exponential', 2], ['zoom'], ...breite.slice(0, -4), 14, o.m * .36, 19, o.m * 11.5] : ze(...breite), ...(o.paint || {}) } });
   const flaeche = (id, sl, filter, farbe, o = {}) => ({ id, type: 'fill', source: S, 'source-layer': sl, ...(filter ? { filter } : {}), ...(o.min ? { minzoom: o.min } : {}), paint: { 'fill-color': farbe, 'fill-antialias': false, ...(o.paint || {}) } });
   const ort = (id, filter, min, max, groesse, o = {}) => ({ id, type: 'symbol', source: S, 'source-layer': 'place', minzoom: min, maxzoom: max, filter, layout: { 'text-field': NAME, 'text-font': F, 'text-size': z(...groesse), 'text-max-width': 8, 'text-padding': 6, 'symbol-sort-key': ['coalesce', ['get', 'rank'], 20], ...(o.layout || {}) }, paint: { 'text-color': '#fff6ec', 'text-halo-color': 'rgba(58,22,84,.85)', 'text-halo-width': 1.6, 'text-halo-blur': .6, ...(o.paint || {}) } });
   return {
@@ -17,7 +17,7 @@ export function stil(laender, orte) {
       laender: { type: 'geojson', data: laender }, wahrzeichen: { type: 'geojson', data: orte },
     },
     layers: [
-      { id: 'grund', type: 'background', paint: { 'background-color': z(6, '#74608c', 9, '#8d9a62', 13, '#a5a775') } },
+      { id: 'grund', type: 'background', paint: { 'background-color': z(6, '#74608c', 9, '#8d9a62', 13, '#b3a58c') } },
       flaeche('wohnen', 'landuse', IN('residential', 'suburb', 'neighbourhood', 'quarter'), '#c3a394', { min: 8, paint: { 'fill-opacity': z(8, .5, 12, 1) } }),
       flaeche('gewerbe', 'landuse', IN('commercial', 'retail', 'industrial', 'railway'), '#a890a8', { min: 9 }),
       flaeche('oeffentlich', 'landuse', IN('school', 'university', 'hospital', 'stadium', 'military'), '#c9a79a', { min: 11 }),
@@ -33,21 +33,21 @@ export function stil(laender, orte) {
       '3d-wasser',
       flaeche('rollfeld', 'aeroway', ['==', ['geometry-type'], 'Polygon'], '#8d829c', { min: 11 }), { id: 'startbahn', type: 'line', source: S, 'source-layer': 'aeroway', minzoom: 11, paint: { 'line-color': '#6a5f7e', 'line-width': ze(11, 1, 16, 24) } },
       { id: 'weg', type: 'line', source: S, 'source-layer': 'transportation', minzoom: 14, filter: ['all', IN('path', 'track', 'pedestrian'), offen], paint: { 'line-color': '#dcc3a6', 'line-width': ze(14, .6, 18, 6) } },
-      strasse('str-klein-rand', ['minor', 'service', 'busway'], '#cdb5b4', [12, .4, 14, 3, 18, 34], { min: 12.5 }),
-      strasse('str-mittel-rand', ['secondary', 'tertiary'], '#d9bfb6', [9, .6, 14, 7, 18, 48], { min: 10 }),
-      strasse('str-gross-rand', ['motorway', 'trunk', 'primary'], z(6, '#ff8a5c', 12, '#ffb26b', 15, '#e5cbb9'), [5, .6, 9, 2.4, 14, 11, 18, 64]),
-      strasse('str-klein', ['minor', 'service', 'busway'], '#5d5170', [12, .2, 14, 2, 18, 26], { min: 12.5 }),
-      strasse('str-mittel', ['secondary', 'tertiary'], '#564a6a', [9, .3, 14, 5, 18, 38], { min: 11 }),
-      strasse('str-gross', ['motorway', 'trunk', 'primary'], z(6, '#ffc07a', 11, '#8a5a78', 14, '#4d4262'), [5, .3, 9, 1.2, 14, 8, 18, 52]),
-      strasse('str-licht', ['motorway', 'trunk', 'primary', 'secondary'], '#ffae5e', [12, 2, 14, 12, 18, 60], { min: 12, paint: { 'line-blur': ze(12, 2, 14, 10, 18, 44), 'line-opacity': .30 } }),
-      strasse('str-mitte', ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'], '#ffe3a8', [14, .4, 18, 2.2], { min: 14.5, paint: { 'line-dasharray': [6, 7], 'line-opacity': .85 } }),
+      strasse('str-klein-rand', ['minor', 'service', 'busway'], '#cdb5b4', [12, .4, 14, 3, 18, 34], { m: 10.4, min: 12.5 }),
+      strasse('str-mittel-rand', ['secondary', 'tertiary'], '#d9bfb6', [9, .6, 14, 7, 18, 48], { m: 12.6, min: 10 }),
+      strasse('str-gross-rand', ['motorway', 'trunk', 'primary'], z(6, '#ff8a5c', 12, '#ffb26b', 15, '#e5cbb9'), [5, .6, 9, 2.4, 14, 11, 18, 64], { m: 14 }),
+      strasse('str-klein', ['minor', 'service', 'busway'], '#5d5170', [12, .2, 14, 2, 18, 26], { m: 6, min: 12.5 }),
+      strasse('str-mittel', ['secondary', 'tertiary'], '#564a6a', [9, .3, 14, 5, 18, 38], { m: 8, min: 11 }),
+      strasse('str-gross', ['motorway', 'trunk', 'primary'], z(6, '#ffc07a', 11, '#8a5a78', 14, '#4d4262'), [5, .3, 9, 1.2, 14, 8, 18, 52], { m: 10.5 }),
+      strasse('str-licht', ['motorway', 'trunk', 'primary', 'secondary'], '#ffae5e', [12, 2, 14, 12, 18, 60], { min: 12, max: 15, paint: { 'line-blur': ze(12, 2, 14, 10, 18, 44), 'line-opacity': .30 } }),
+      strasse('str-mitte', ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'], '#ffe3a8', [14, .4, 18, 2.2], { min: 14.5, max: 15.2, paint: { 'line-dasharray': [6, 7], 'line-opacity': .85 } }),
       { id: 'bahn', type: 'line', source: S, 'source-layer': 'transportation', minzoom: 11, filter: ['all', IN('rail', 'transit'), offen], paint: { 'line-color': '#6b5a78', 'line-width': ze(11, .5, 14, 1.6, 18, 7), 'line-dasharray': [2, 1] } },
       { id: 'haus-flach', type: 'fill', source: S, 'source-layer': 'building', minzoom: 12.8, maxzoom: 14.4, paint: { 'fill-color': '#b98a80', 'fill-opacity': z(12.8, 0, 13.3, .9, 14, .9, 14.4, 0) } },
       { id: 'grenze', type: 'line', source: S, 'source-layer': 'boundary', filter: ['==', ['get', 'admin_level'], 2], paint: { 'line-color': '#f3c6e4', 'line-opacity': .45, 'line-width': 1 } },
       { id: 'de-glut', type: 'line', source: 'laender', maxzoom: 11, paint: { 'line-color': '#ff3f9e', 'line-width': z(5, 5, 9, 10), 'line-blur': z(5, 5, 9, 9), 'line-opacity': z(8, .6, 11, 0) } },
       { id: 'de-linie', type: 'line', source: 'laender', maxzoom: 12, paint: { 'line-color': '#ffe1f0', 'line-width': z(5, .7, 9, 1.4), 'line-opacity': z(8, .9, 12, 0) } },
       '3d-himmel',
-      { id: 'strassenname', type: 'symbol', source: S, 'source-layer': 'transportation_name', minzoom: 15.8, layout: { 'symbol-placement': 'line', 'symbol-spacing': 420, 'text-field': NAME, 'text-font': F, 'text-size': 11.5 }, paint: { 'text-color': '#fff3e2', 'text-halo-color': '#45305f', 'text-halo-width': 1.6 } },
+      { id: 'strassenname', type: 'symbol', source: S, 'source-layer': 'transportation_name', minzoom: 15.8, filter: ['!', IN('ferry')], layout: { 'symbol-placement': 'line', 'symbol-spacing': 420, 'text-field': NAME, 'text-font': F, 'text-size': 11.5 }, paint: { 'text-color': '#fff3e2', 'text-halo-color': '#45305f', 'text-halo-width': 1.6 } },
       '3d-haupt',
       ort('ort-klein', IN('village', 'suburb', 'town'), 10, 16, [10, 11, 15, 15]),
       ort('ort-stadt', IN('city'), 6.6, 14.5, [6, 11, 12, 22], { layout: { 'text-transform': 'uppercase', 'text-letter-spacing': .05 } }),
