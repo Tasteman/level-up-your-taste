@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deutschland in 3D | Street-Food-Map</title>
+<meta name="description" content="Deutschland in 3D mit Wahrzeichen, Häusern und Feldern, dazu die Läden aus Schleswig-Holstein.">
+<link rel="canonical" href="https://level-up-your-taste.com/doener-map/3d/">
+<meta name="theme-color" content="#1d1030">
+<link href="../../fonts/fonts.css" rel="stylesheet">
+<link href="lib/maplibre-gl.css" rel="stylesheet">
+<style>
+:root{--tief:#1d1030;--pink:#ff3f9e;--orange:#ff9a4d;--hell:#fff4e6}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--tief);color:var(--hell);font-family:Inter,system-ui,sans-serif}
+#map{position:absolute;inset:0;background:linear-gradient(#2b2463,#9a4b9c 30%,#ff8e6b 48%,#74608c 50%)}
+button,a{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.kopf{position:absolute;left:14px;top:calc(12px + env(safe-area-inset-top));z-index:3;pointer-events:none}
+.kopf a{pointer-events:auto;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:8px;background:rgba(29,16,48,.86);text-decoration:none;font-weight:700;font-size:14px}
+.kopf h1{margin:10px 0 0;font:400 clamp(25px,4.4vw,46px)/1 Anton,Impact,sans-serif;text-transform:uppercase;text-shadow:0 2px 0 #5a1550,0 4px 18px rgba(60,10,80,.6)}
+.kopf h1 span{display:block;font-size:.52em;margin-top:5px;color:#ffd28a}
+.rechts{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:3;display:grid;gap:8px}
+.rechts button{width:44px;height:44px;border:0;border-radius:8px;background:rgba(29,16,48,.86);font-size:20px;font-weight:700}
+.rechts button:hover,.unten button:hover{background:#3a1f5c}
+.unten{position:absolute;left:0;right:0;bottom:calc(46px + env(safe-area-inset-bottom));z-index:3;display:flex;justify-content:center;gap:8px;padding:0 44px;flex-wrap:wrap;pointer-events:none}
+.unten button{pointer-events:auto;min-height:44px;padding:0 16px;border:0;border-radius:8px;background:rgba(29,16,48,.9);font-weight:700;font-size:15px}
+.unten #b-wz{background:var(--pink);color:#1d0518}
+.unten #b-wz:hover{background:#ff6cb5}
+#ort{position:absolute;right:20px;bottom:calc(112px + env(safe-area-inset-bottom));z-index:2;text-align:right;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
+#ort.an{opacity:1;transform:none}
+#ort b{display:block;max-width:86vw;font:400 clamp(32px,6.4vw,76px)/1.02 Anton,Impact,sans-serif;text-transform:uppercase;color:#ffd9a0;text-shadow:0 2px 0 #c0246f,0 4px 0 #5a1550,0 8px 26px rgba(50,8,70,.7)}
+#ort i{display:block;margin-top:6px;font-style:normal;font-weight:700;font-size:16px;text-shadow:0 1px 6px #2b0b40}
+#liste{position:absolute;z-index:5;right:12px;top:12px;bottom:12px;width:min(340px,calc(100vw - 24px));background:rgba(29,16,48,.97);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+#liste[hidden]{display:none}
+#liste header{display:flex;align-items:center;justify-content:space-between;padding:14px 10px 10px 18px}
+#liste h2{margin:0;font:400 26px/1 Anton,Impact,sans-serif;text-transform:uppercase;color:#ffd28a}
+#liste-zu{width:44px;height:44px;border:0;background:none;font-size:24px}
+#liste-inhalt{overflow:auto;padding:0 8px 12px;overscroll-behavior:contain}
+#liste-inhalt button{display:flex;flex-direction:column;justify-content:center;gap:2px;width:100%;min-height:52px;padding:6px 10px;border:0;border-radius:8px;background:none;text-align:left;font-weight:700;font-size:15px}
+#liste-inhalt button:hover{background:#3a1f5c}
+#liste-inhalt small{font-weight:500;font-size:13px;color:#d9c3e6}
+#laden{position:absolute;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;background:linear-gradient(#241a55,#8d3f92 55%,#ff8a63);transition:opacity .7s}
+#laden.weg{opacity:0;pointer-events:none}
+#laden p{margin:0;font:400 clamp(26px,5vw,46px)/1.15 Anton,Impact,sans-serif;text-transform:uppercase}
+#laden a{font-weight:700}
+#hinweis{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:4;width:min(420px,90vw);margin:0;padding:12px 16px;border-radius:8px;background:#5a1550;font-size:14px}
+.maplibregl-popup-content{background:var(--tief);color:var(--hell);border-radius:10px;padding:16px;font:14px/1.45 Inter,system-ui,sans-serif}
+.maplibregl-popup-content strong{display:block;font-size:17px;padding-right:20px}
+.maplibregl-popup-content .boss{color:#ffd28a;font-weight:700}
+.maplibregl-popup-content .kat{margin-top:6px}
+.maplibregl-popup-content .knopf{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;padding:0 16px;border-radius:8px;background:var(--pink);color:#1d0518;font-weight:700;text-decoration:none}
+.maplibregl-popup-close-button{width:36px;height:36px;font-size:22px;color:#fff}
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip{border-top-color:var(--tief)}.maplibregl-popup-anchor-top .maplibregl-popup-tip{border-bottom-color:var(--tief)}.maplibregl-popup-anchor-left .maplibregl-popup-tip{border-right-color:var(--tief)}.maplibregl-popup-anchor-right .maplibregl-popup-tip{border-left-color:var(--tief)}
+.maplibregl-ctrl-attrib{color:#222}
+@media (max-width:600px){.unten #b-sh span{display:none}.unten #b-sh::after{content:"."}.unten{padding:0 8px;gap:6px}.unten button{padding:0 9px;font-size:13px}#ort{bottom:calc(112px + env(safe-area-inset-bottom));right:14px}#liste{top:auto;left:12px;width:auto;height:62vh}}
+@media (prefers-reduced-motion:reduce){#ort,#laden{transition:none}}
+</style>
+</head>
+<body>
+<div id="map" aria-label="3D-Karte von Deutschland"></div>
+<div class="kopf"><a href="../">← Street-Food-Map</a><h1>Deutschland in 3D</h1></div>
+<div class="rechts"><button id="plus" type="button" aria-label="Näher ran">+</button><button id="minus" type="button" aria-label="Weiter weg">−</button><button id="links" type="button" aria-label="Nach links drehen">↺</button><button id="rechts" type="button" aria-label="Nach rechts drehen">↻</button><button id="kipp" type="button" aria-label="Zwischen 2D und 3D wechseln" style="font-size:15px">3D</button></div>
+<div id="ort" aria-live="polite"><b></b><i></i></div>
+<div class="unten"><button id="b-de" type="button">Deutschland</button><button id="b-sh" type="button" aria-label="Schleswig-Holstein">Schleswig-H<span>olstein</span></button><button id="b-kiel" type="button">Kiel</button><button id="b-wz" type="button">Wahrzeichen</button></div>
+<section id="liste" hidden aria-label="Wahrzeichen"><header><h2>Wahrzeichen</h2><button id="liste-zu" type="button" aria-label="Liste schließen">×</button></header><div id="liste-inhalt"></div></section>
+<p id="hinweis" hidden>Die Straßen und Häuser laden gerade nicht. Bitte versuch es gleich noch mal.</p>
+<div id="laden"><p>Die Karte lädt</p></div>
+<script src="../tasteman.js"></script>
+<script src="lib/maplibre-gl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
