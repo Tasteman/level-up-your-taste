@@ -13,7 +13,7 @@ const SONNE = new THREE.Vector3(Math.sin(262 * D) * Math.cos(21 * D), Math.cos(2
 export class Szene {
   constructor(map, { mobil, ruhig, basis }) { this.basis = basis;
     this.map = map; this.mobil = mobil; this.ruhig = ruhig;
-    this.q = mobil ? { kacheln: 7, haeuser: 2600, baeume: 1100, lampen: 260, autos: 36, strassen: 90000, detail: false } : { kacheln: 18, haeuser: 9000, baeume: 5000, lampen: 900, autos: 140, strassen: 400000, detail: true };
+    this.q = mobil ? { kacheln: 7, haeuser: 2600, baeume: 1100, lampen: 260, autos: 16, strassen: 90000, detail: false } : { kacheln: 18, haeuser: 9000, baeume: 5000, lampen: 900, autos: 30, strassen: 400000, detail: true };
     this.kacheln = new Map(); this.offen = new Map(); this.warte = new Map(); this.id = 0;
     this.U = { uSonne: { value: SONNE }, uCam: { value: new THREE.Vector3() }, uNebel: { value: 1e6 }, uZeit: { value: 0 }, uPx: { value: 800 }, uUebersicht: { value: 0 }, uSch: { value: null }, uSchM: { value: new THREE.Matrix4() }, uSchT: { value: new THREE.Vector2(1, .001) }, uSpg: { value: null }, uSpgAn: { value: 0 }, uBild: { value: new THREE.Vector2(1, 1) } };
     this.stufe = mobil ? 1 : 2; this.schattenNeu = true;
@@ -54,7 +54,7 @@ export class Szene {
   autoBau() { // alle Autos sind ein Modell und werden in einem Rutsch gezeichnet
     const f = autoForm(), g = new THREE.BufferGeometry(), A = (n, a, k) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(a), k)); A('position', f.p, 3); A('aNor', f.n, 4); A('aUv', f.u, 2); A('aRad', f.r, 2);
     this.auto = new THREE.Group(); this.haupt.add(this.auto); this.autos = Array.from({ length: this.q.autos }, () => ({ w: null, s: 0 }));
-    const tex = new THREE.TextureLoader().load(this.basis + 'auto.webp', () => { this.autoDa = true; }); tex.flipY = false; tex.anisotropy = 4;
+    const tex = new THREE.TextureLoader().load(this.basis + 'auto.webp?v=2', () => { this.autoDa = true; }); tex.flipY = false; tex.anisotropy = 4;
     const sg = new THREE.PlaneGeometry(6, 3.1); sg.translate(-.1, .1, .06);
     this.autoI = new THREE.InstancedMesh(g, this.mat(X.AUTO_V, X.AUTO_F, { u: { uTex: { value: tex } } }), this.q.autos); this.autoS = new THREE.InstancedMesh(sg, this.mat(X.AUTOS_V, X.AUTOS_F, { p: { transparent: true, depthWrite: false } }), this.q.autos); this.autoS.instanceMatrix = this.autoI.instanceMatrix;
     for (const m of [this.autoS, this.autoI]) { m.frustumCulled = false; this.auto.add(m); } this.autoI.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
