@@ -20,7 +20,7 @@ export const HAUS_V = `
   attribute vec4 aNor; attribute vec4 aCol; attribute vec2 aUv; attribute vec2 aWand; uniform float uHoch;
   varying vec3 vN; varying vec3 vC; varying float vK; varying vec2 vU; varying vec3 vP; varying vec3 vL; varying vec2 vW;
   void main(){ vN=normalize(mat3(modelMatrix)*aNor.xyz); vC=aCol.rgb; vK=floor(aCol.a*255.+.5); vU=aUv; vW=aWand/20.; vL=position; vec3 p=position; p.z*=uHoch; vec4 w=modelMatrix*vec4(p,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
-// Arten: 0 glatt, 1 Putzfassade, 2 Glas, 3 leuchtend, 4 Ziegeldach, 5 Flachdach, 6 Klinkerfassade, 7 Halle, 8 Klinker ohne Fenster, 9 Gaube
+// Arten: 0 glatt, 1 Putzfassade, 2 Glas, 3 leuchtend, 4 Ziegeldach, 5 Flachdach, 6 Klinkerfassade, 7 Halle, 8 Klinker ohne Fenster, 9 Gaube, 10 Werkstein, 11 Buntglas, 12 Bleidach
 export const HAUS_F = `
   varying vec3 vN; varying vec3 vC; varying float vK; varying vec2 vU; varying vec3 vP; varying vec3 vL; varying vec2 vW; uniform float uFlut;
   ${LICHT}
@@ -65,9 +65,17 @@ export const HAUS_F = `
       vec2 t=normalize(vec2(-n.y,n.x)+1e-5); float a=dot(vL.xy,t), z=vL.z/max(.25,sqrt(1.-n.z*n.z)); float w=max(fwidth(a),fwidth(z)), nah=1.-clamp(w*4.5-.3,0.,1.); vec2 q=vec2(a/.34,z/.38); q.x+=.5*mod(floor(q.y),2.); vec2 f=fract(q);
       c*=mix(1.,(.72+.40*smoothstep(0.,.5,f.y))*(.88+.2*sin(f.x*3.1416))*(.90+.2*h21(floor(q))),nah); c*=.90+.18*rausch(vL.xy*.5); c=beleuchte(c,n,sch);
     } else if(vK>4.5&&vK<5.5){ float w=fwidth(vL.x)+fwidth(vL.y); c*=.94+.10*rausch(vL.xy*.09)+.05*(h21(floor(vL.xy*9.))-.5)*(1.-clamp(w*5.,0.,1.)); c*=1.-.10*(1.-clamp(w*6.,0.,1.))*step(fract(vL.x*.5),.04); c=beleuchte(c,n,sch); }
+    else if(vK>9.5&&vK<10.5){ // Werkstein: Quader, dunkle Patina, Regenspuren
+      vec2 u=vec2(dot(vL.xy,normalize(vec2(-n.y,n.x)+1e-5)),vL.z); float w=fwidth(u.x)+fwidth(u.y), nah=1.-clamp(w*2.6-.25,0.,1.); vec2 q=u/vec2(1.15,.56); q.x+=.5*mod(floor(q.y),2.); vec2 f=fract(q); float s=h21(floor(q));
+      c*=.86*mix(1.,(.83+.30*s)*(1.-.24*max(step(f.x,.035),step(f.y,.07))),nah); c*=.70+.50*rausch(vec2(u.x*.9,u.y*.10))*(.7+.6*rausch(vL.xz*.13)); c=mix(c,c*vec3(.72,.74,.82),smoothstep(.52,.8,rausch(vL.xz*.07+vL.y*.05))*.7); c=beleuchte(c,n,sch); }
+    else if(vK>10.5&&vK<11.5){ // Buntglas, innen beleuchtet
+      vec2 u=vec2(dot(vL.xy,normalize(vec2(-n.y,n.x)+1e-5)),vL.z); float w=fwidth(u.x)+fwidth(u.y), nah=1.-clamp(w*1.9-.2,0.,1.); vec2 q=vec2(u.x/.62+u.y/.95,u.y/.95-u.x/.62); vec2 f=fract(q); float s=h21(floor(q));
+      vec3 g=s<.34?vec3(1.,.66,.24):s<.52?vec3(.95,.24,.30):s<.72?vec3(.28,.42,.95):s<.84?vec3(.25,.72,.55):vec3(1.,.86,.55); float blei=max(step(f.x,.10),step(f.y,.08)); c=mix(vC*.92,mix(g,vC,.48)*(.85+.3*rausch(u*.8))*(1.-.7*blei),nah*.85); }
+    else if(vK>11.5&&vK<12.5){ // Bleidach mit Stehfalzen
+      vec2 t=normalize(vec2(-n.y,n.x)+1e-5); float a=dot(vL.xy,t), w=fwidth(a), nah=1.-clamp(w*1.8-.2,0.,1.); c*=.86+.26*rausch(vec2(a*.6,vL.z*.25)); c*=1.-.28*nah*step(fract(a/.9),.12); c*=1.-.16*nah*step(fract(vL.z/2.6+.5*mod(floor(a/.9),2.)),.05); c=beleuchte(c,n,sch); c+=dunst(reflect(r,n))*.10*sch; }
     else if(vK>8.5){ float saat=0.; vec2 m=vec2(vU.x-vW.x*.5,vU.y); float win=step(1.2,vW.x)*step(vW.x,1.8)*step(abs(m.x),.48)*step(.75,m.y)*step(m.y,vW.y-.25); c=beleuchte(c*.95,n,sch); c=mix(c,h21(floor(vL.xy*.5))>.5?vec3(1.,.72,.38):vec3(.36,.30,.48),win); }
     else c=beleuchte(c,n,sch);
-    c+=uFlut*vC*vec3(1.,.62,.32)*.42*exp(-max(vL.z,0.)/22.)*(1.-max(n.z,0.));
+    c+=uFlut*vC*vec3(1.,.62,.32)*(vK>9.5?.15:.42)*exp(-max(vL.z,0.)/22.)*(1.-max(n.z,0.));
     c*=mix(.66,1.,clamp(vL.z/4.,0.,1.));
     gl_FragColor=vec4(mix(c,dunst(r),nebel(d)),1.);
   }`;

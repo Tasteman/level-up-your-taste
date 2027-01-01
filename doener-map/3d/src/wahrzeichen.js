@@ -1,5 +1,6 @@
 // Wahrzeichen als eigene 3D-Modelle (Maße in Metern, x = Ost, y = Nord, z = oben).
 // Jedes Modell wird aus einfachen Körpern gebaut, es gibt keine fremden 3D-Dateien.
+import { koelnerDom } from './koelnerdom.js';
 const hex = h => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
 export const KIND = { plain: 0, wohn: 1, glas: 2, glow: 3, dach: 4 };
 
@@ -11,17 +12,17 @@ export class Bau {
     this.dx += x * Math.cos(r) - y * Math.sin(r); this.dy += x * Math.sin(r) + y * Math.cos(r); this.dz += z; this.a += a;
     f(this); [this.dx, this.dy, this.dz, this.a] = s; return this;
   }
-  tri(a, b, c, col, k = 0, ua, ub, uc, W = [0, 0]) {
-    const r = this.a * Math.PI / 180, co = Math.cos(r), si = Math.sin(r);
-    const t = v => [this.dx + v[0] * co - v[1] * si, this.dy + v[0] * si + v[1] * co, this.dz + v[2]];
-    const A = t(a), B = t(b), C = t(c);
-    const e = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], f = [C[0] - A[0], C[1] - A[1], C[2] - A[2]];
-    const n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = Math.hypot(...n);
+  tri(a, b, c, col, k = 0, ua, ub, uc, W) {
+    if (this.a !== this.aAlt) { const r = this.a * Math.PI / 180; this.aAlt = this.a; this.co = Math.cos(r); this.si = Math.sin(r); }
+    const { co, si, dx, dy, dz, p, n: N, c: F, u, w } = this;
+    const ax = dx + a[0] * co - a[1] * si, ay = dy + a[0] * si + a[1] * co, az = dz + a[2], bx = dx + b[0] * co - b[1] * si, by = dy + b[0] * si + b[1] * co, bz = dz + b[2], cx = dx + c[0] * co - c[1] * si, cy = dy + c[0] * si + c[1] * co, cz = dz + c[2];
+    const e0 = bx - ax, e1 = by - ay, e2 = bz - az, f0 = cx - ax, f1 = cy - ay, f2 = cz - az;
+    let n0 = e1 * f2 - e2 * f1, n1 = e2 * f0 - e0 * f2, n2 = e0 * f1 - e1 * f0; const l = Math.hypot(n0, n1, n2);
     if (l < 1e-9) return;
-    const q = typeof col === 'number' ? hex(col) : col;
-    [[A, ua || [0, A[2]]], [B, ub || [0, B[2]]], [C, uc || [0, C[2]]]].forEach(([v, w]) => {
-      this.p.push(...v); this.n.push(n[0] / l, n[1] / l, n[2] / l); this.c.push(...q, k); this.u.push(...w); this.w.push(W[0] * 20, W[1] * 20);
-    });
+    n0 /= l; n1 /= l; n2 /= l; const q = typeof col === 'number' ? hex(col) : col, w0 = W ? W[0] * 20 : 0, w1 = W ? W[1] * 20 : 0;
+    p.push(ax, ay, az, bx, by, bz, cx, cy, cz); N.push(n0, n1, n2, n0, n1, n2, n0, n1, n2); F.push(q[0], q[1], q[2], k, q[0], q[1], q[2], k, q[0], q[1], q[2], k);
+    if (ua) u.push(ua[0], ua[1], ub[0], ub[1], uc[0], uc[1]); else u.push(0, az, 0, bz, 0, cz);
+    w.push(w0, w1, w0, w1, w0, w1);
   }
   quad(a, b, c, d, col, k, w = 0, h = 0) {
     const U = [[0, 0], [w, 0], [w, h], [0, h]], K = k === 1 || k === 2 || k === 6, W = K ? [w, h] : undefined;
@@ -99,12 +100,7 @@ const ST = { dom: 0x8f7f86, sand: 0xe2b98a, hell: 0xf3e3cc, rot: 0xb5503f, ziege
 
 /* ---------- Die Modelle ---------- */
 const M = {
-  koelnerDom(b) {
-    kirche(b, { l: 120, w: 46, h: 44, dach: 17, wand: ST.dom, rf: 0x5d6472, quer: 84, qx: 14, streben: 9 });
-    for (const s of [-1, 1]) gotik(b, -66, s * 16, 25, 62, 100, 157, ST.dom);
-    b.box(-62, 0, 0, 12, 12, 56, ST.dom); b.at(-62, 0, 56, 0, c => c.dach(0, 0, 0, 12, 12, 14, 0x5d6472, ST.dom)); b.box(-68.6, 0, 20, 1, 8, 24, 0xffb95e, 3); b.box(-79, 0, 0, 1, 6, 11, 0xffb95e, 3);
-    b.rund(14, 0, 58, [[4, 0], [3.6, 16]], 0x5d6472, 8); b.spitze(14, 0, 74, 4, 35, 0x5d6472);
-  },
+  koelnerDom,
   brandenburgerTor(b) {
     for (let i = 0; i < 6; i++) { const y = -23.5 + i * 9.4; b.box(0, y, 0, 9.5, 1.6, 14, ST.sand); for (const s of [-1, 1]) b.rund(s * 5, y, 0, [[1.1, 0], [.9, 14]], ST.hell, 10); }
     b.box(0, 0, 14, 12.5, 51, 3.4, ST.sand); b.box(0, 0, 17.4, 11, 30, 3.6, ST.sand); b.box(0, 0, 21, 8, 12, 1.4, ST.hell);
