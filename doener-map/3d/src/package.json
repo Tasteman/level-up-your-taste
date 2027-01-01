@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": { "bau": "node bau.mjs" },
+  "dependencies": { "@mapbox/vector-tile": "3.0.0", "earcut": "3.3.0", "esbuild": "0.28.2", "pbf": "5.2.1", "three": "0.188.0" }
+}
