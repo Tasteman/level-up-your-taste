@@ -4469,11 +4469,12 @@ void main() {
     k*=.90+.17*rei; k=mix(k,k*.72,spur); k*=.92+.16*rausch(vW*.03); float rand=1.-smoothstep(.015,.045,d2-d1); k=mix(k,vec3(.25,.38,.22),rand*.8);
     k*=vec3(1.04,.86,.84); gl_FragColor=vec4(k,1.); }`,qu=`varying vec2 vW; varying vec3 vP; ${qn}
   uniform sampler2D uSpg; uniform float uSpgAn; uniform vec2 uBild;
-  float n1(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec4 h=fract(sin(mod(vec4(i.x+i.y*57.,i.x+1.+i.y*57.,i.x+(i.y+1.)*57.,i.x+1.+(i.y+1.)*57.),6283.))*43758.5); return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y); }
-  void main(){ vec3 v=uCam-vP; float d=length(v); vec3 r=v/d; vec2 p=mod(vW,4096.); float px=fwidth(p.x)+fwidth(p.y); float nah=1.-clamp(px/10.,0.,1.);
-    float a=n1(p*.11+uZeit*.35)+n1(p*.27-uZeit*.5)*.5+n1(p*.9+uZeit*.9)*.18*(1.-clamp(px,0.,1.)), b=n1(p.yx*.13-uZeit*.3)+n1(p.yx*.31+uZeit*.45)*.5; vec3 n=normalize(vec3((a-.80)*.13*nah,(b-.75)*.13*nah,1.));
+  // Wellen wiederholen sich nach 8/3 Kacheln genau (M ganze Schritte), deshalb gibt es keine Naht im Wasser
+  float n1(vec2 q, float m, float t){ q=q*m+t; vec2 i=floor(q),f=q-i; i=mod(i,m); vec2 j=mod(i+1.,m); f=f*f*(3.-2.*f); vec4 h=fract(sin(mod(vec4(i.x+i.y*57.,j.x+i.y*57.,i.x+j.y*57.,j.x+j.y*57.),6283.))*43758.5); return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y); }
+  void main(){ vec3 v=uCam-vP; float d=length(v); vec3 r=v/d; vec2 p=mod(vW/4104.8218,1.); float px=fwidth(vW.x)+fwidth(vW.y); float nah=1.-clamp(px/10.,0.,1.);
+    float a=n1(p,452.,uZeit*.35)+n1(p,1108.,-uZeit*.5)*.5+n1(p,3694.,uZeit*.9)*.18*(1.-clamp(px,0.,1.)), b=n1(p.yx,534.,-uZeit*.3)+n1(p.yx,1272.,uZeit*.45)*.5; vec3 n=normalize(vec3((a-.80)*.13*nah,(b-.75)*.13*nah,1.));
     vec3 refl=reflect(-r,n); refl.z=abs(refl.z); float fr=.30+.70*pow(1.-max(dot(n,r),0.),2.2); vec3 himmel=mix(dunst(refl),vec3(.46,.34,.72),smoothstep(0.,.75,refl.z)); himmel=mix(himmel,vec3(1.,.50,.56),.45*kante(.06,.30,refl.z,.06));
-    vec3 tief=mix(vec3(.03,.30,.42),vec3(.05,.42,.50),rausch(p*.012)); 
+    vec3 tief=mix(vec3(.03,.30,.42),vec3(.05,.42,.50),n1(p,49.,0.)); 
     if(uSpgAn>.5){ vec2 u=gl_FragCoord.xy/uBild+n.xy*vec2(.05,.12); vec4 s=texture2D(uSpg,u); himmel=mix(himmel,s.rgb/max(s.a,.01)*.92,clamp(s.a,0.,1.)*.88); fr=max(fr,.62*clamp(s.a,0.,1.)); }
     vec3 c=mix(tief,himmel,clamp(fr,0.,1.)); c+=vec3(1.,.72,.42)*pow(max(dot(refl,uSonne),0.),160.)*1.6; c+=vec3(1.,.66,.42)*pow(max(dot(refl,uSonne),0.),14.)*.22; c+=vec3(1.,.85,.78)*smoothstep(1.30,1.5,a)*.16*nah; gl_FragColor=vec4(c,1.); }`,fc="attribute vec4 aS; attribute float aE; varying vec4 vS; varying float vE; varying vec3 vP; varying vec2 vL; void main(){ vS=aS; vE=aE; vL=position.xy; vec4 w=modelMatrix*vec4(position.xy,0.,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }",dc=`varying vec4 vS; varying float vE; varying vec3 vP; varying vec2 vL; uniform float uGeh; ${qn}
   void main(){ vec3 v=uCam-vP; float d=length(v); vec3 r=v/d, c; float w=fwidth(vS.x)+.001, w2=fwidth(vL.x)+fwidth(vL.y), nah=1.-clamp(w2*1.6-.2,0.,1.);
