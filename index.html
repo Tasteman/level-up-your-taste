@@ -5,6 +5,63 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Level Up Your Taste – Premium Buns aus Kiel</title>
 <meta name="description" content="Level Up Your Taste – Premium Buns und Döner-Saucen aus Kiel für Gastro-Profis.">
+<link rel="canonical" href="https://level-up-your-taste.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Level Up Your Taste">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Level Up Your Taste – Premium Buns aus Kiel">
+<meta property="og:description" content="Level Up Your Taste – Premium Buns und Döner-Saucen aus Kiel für Gastro-Profis.">
+<meta property="og:url" content="https://level-up-your-taste.com/">
+<meta property="og:image" content="https://level-up-your-taste.com/assets/teilen-start.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Level Up Your Taste: Premium Buns und Döner-Saucen aus Kiel">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://level-up-your-taste.com/#firma",
+   "name": "Level Up Your Taste",
+   "legalName": "Botan Food GmbH & Co. KG",
+   "url": "https://level-up-your-taste.com/",
+   "logo": "https://level-up-your-taste.com/assets/0e4b3d70f24f3a6bf5b84179f85363c6.png",
+   "image": "https://level-up-your-taste.com/assets/teilen-start.jpg",
+   "description": "Level Up Your Taste – Premium Buns und Döner-Saucen aus Kiel für Gastro-Profis.",
+   "email": "level.up.tasteman@gmail.com",
+   "telephone": "+49 431 18404",
+   "vatID": "DE259096826",
+   "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Uhlenkrog 40",
+    "postalCode": "24113",
+    "addressLocality": "Kiel",
+    "addressRegion": "Schleswig-Holstein",
+    "addressCountry": "DE"
+   },
+   "areaServed": [
+    "DE",
+    "AT"
+   ],
+   "sameAs": [
+    "https://www.tiktok.com/@level.up.your.taste"
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://level-up-your-taste.com/#webseite",
+   "name": "Level Up Your Taste",
+   "url": "https://level-up-your-taste.com/",
+   "inLanguage": "de",
+   "publisher": {
+    "@id": "https://level-up-your-taste.com/#firma"
+   }
+  }
+ ]
+}
+</script>
 <link rel="icon" href="assets/0e4b3d70f24f3a6bf5b84179f85363c6.png">
 <link href="fonts/fonts.css" rel="stylesheet">
 <style>
@@ -22,6 +79,25 @@ select{font:inherit}
 h1,h2{line-height:1.18!important}
 footer .wrap{padding-bottom:110px!important}footer a{color:#f4f1ea!important;font-size:16px;font-weight:600;text-decoration:underline}
 @media (max-width: 640px){.music{width:auto!important;padding:10px 12px!important}.music:not(.open)>div:not(:first-child){display:none!important}}
+.anfrage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"kopf form" "kontakt form";grid-template-rows:auto 1fr;gap:28px 48px}
+.anfrage form,.anfrage-ok{background:#111;color:#f4f1ea;border-radius:14px;padding:clamp(18px,3vw,32px)}
+.anfrage form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.anfrage .voll{grid-column:1/-1}
+.anfrage label{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:600}
+.anfrage input:not([type=checkbox]),.anfrage select,.anfrage textarea{width:100%;box-sizing:border-box;min-height:48px;border-radius:8px;border:1px solid #6b665e;background:#fff;color:#111;padding:10px 12px;font-family:inherit;font-size:16px;line-height:1.4}
+.anfrage textarea{min-height:96px;resize:vertical}
+.anfrage :is(input,select,textarea,button,a):focus-visible{outline:3px solid #ffc04d;outline-offset:2px}
+.anfrage fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 16px}
+.anfrage legend{padding:0 0 4px;font-size:15px;font-weight:600}
+.anfrage fieldset label{flex-direction:row;align-items:center;gap:10px;min-height:44px;font-weight:500}
+.anfrage input[type=checkbox]{width:20px;height:20px;accent-color:#f2a51a;margin:0}
+.anfrage button{min-height:52px;border:0;border-radius:6px;background:#f2a51a;color:#111;font-family:inherit;font-weight:700;font-size:17px;padding:14px 24px;cursor:pointer}
+.anfrage button:disabled{opacity:.6;cursor:wait}
+.anfrage form p{margin:0;font-size:14px;line-height:1.5;color:#c9c4ba}
+.anfrage [hidden]{display:none!important}
+.anfrage .falle{position:absolute;left:-9999px}
+@media (max-width:860px){.anfrage{grid-template-columns:minmax(0,1fr);grid-template-areas:"kopf" "form" "kontakt";grid-template-rows:none}}
+@media (max-width:520px){.anfrage form{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -316,21 +392,46 @@ footer .wrap{padding-bottom:110px!important}footer a{color:#f4f1ea!important;fon
 </section>
 
 <section id="anfrage" class="wrap" style="padding-top: 96px; padding-bottom: 96px">
-<div style="background: #f2a51a; color: #111; border-radius: 18px; padding: clamp(28px, 5vw, 64px); display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
-<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div class="anfrage" style="background: #f2a51a; color: #111; border-radius: 18px; padding: clamp(16px, 5vw, 64px)">
+<div style="grid-area: kopf; display: flex; flex-direction: column; gap: 16px">
 <h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: clamp(40px, 5vw, 64px); text-transform: uppercase; line-height: 1">Muster &amp; Preise anfragen</h2>
-<p style="margin: 0; font-size: 18px; line-height: 1.55">Wähl dein Bundesland, dann zeigen wir dir deinen direkten Ansprechpartner.</p>
-<label for="region" style="font-weight: 700; font-size: 15px; padding-top: 8px">Wo ist dein Laden?</label>
-<select id="region" style="height: 52px; border-radius: 8px; border: 2px solid #111; background: #fff; color: #111; padding: 0 14px; font-size: 17px; max-width: 420px">
+<p style="margin: 0; font-size: 18px; line-height: 1.55">Füll das Formular aus, dann meldet sich dein Ansprechpartner bei dir. Oder ruf direkt an.</p>
+</div>
+<div style="grid-area: form; min-width: 0">
+<form id="anfrageForm">
+<label class="voll">Wo ist dein Laden?
+<select id="region" name="region" required>
 <option value="">Bitte wählen …</option>
 <option value="sh">Schleswig-Holstein</option>
 <option value="de">Anderes Bundesland in Deutschland</option>
 <option value="at">Österreich</option>
-</select>
+</select></label>
+<label>Name des Ladens<input name="betrieb" required maxlength="120" autocomplete="organization"></label>
+<label>PLZ und Ort<input name="ort" required maxlength="120"></label>
+<label class="voll">Dein Name<input name="name" required maxlength="120" autocomplete="name"></label>
+<label>E-Mail<input name="email" type="email" maxlength="200" autocomplete="email"></label>
+<label>Telefon<input name="telefon" type="tel" maxlength="50" autocomplete="tel"></label>
+<p class="voll">E-Mail oder Telefon, eins davon reicht.</p>
+<fieldset class="voll"><legend>Was interessiert dich?</legend>
+<label><input type="checkbox" name="interesse" value="Kostenlose Muster" checked>Kostenlose Muster</label>
+<label><input type="checkbox" name="interesse" value="Preisliste">Preisliste</label>
+<label><input type="checkbox" name="interesse" value="Buns">Buns</label>
+<label><input type="checkbox" name="interesse" value="Döner-Saucen">Döner-Saucen</label>
+</fieldset>
+<label class="voll">Nachricht (freiwillig)<textarea name="nachricht" maxlength="2000"></textarea></label>
+<div class="falle" aria-hidden="true"><label>Webseite<input name="webseite" tabindex="-1" autocomplete="off"></label></div>
+<button type="submit" class="voll">Anfrage senden</button>
+<p class="voll" id="anfrageMsg" role="status"></p>
+<p class="voll">Wir nutzen deine Angaben nur für deine Anfrage. Außerhalb von Schleswig-Holstein geht sie an unseren Partner OP Solution Food. Mehr dazu im <a href="datenschutz/">Datenschutz</a>.</p>
+</form>
+<div id="anfrageOk" class="anfrage-ok" tabindex="-1" role="status" hidden>
+<div style="font-size: 28px; font-weight: 700; padding-bottom: 10px">Danke, deine Anfrage ist da!</div>
+<p style="margin: 0; font-size: 17px; line-height: 1.55; color: #c9c4ba"><span id="anfrageOkName"></span> meldet sich bei dir.</p>
 </div>
-<div style="flex: 1 1 380px; min-width: 0">
+</div>
+<div style="grid-area: kontakt; min-width: 0">
 <div data-show="showNone">
-<div style="background: rgba(255,255,255,0.35); border: 2px dashed #111; border-radius: 12px; padding: 28px; font-size: 17px; line-height: 1.5">Dein Ansprechpartner erscheint hier, sobald du dein Bundesland gewählt hast.</div>
+<div style="background: rgba(255,255,255,0.35); border: 2px dashed #111; border-radius: 12px; padding: 20px 24px; font-size: 16px; line-height: 1.5">Wähl im Formular, wo dein Laden ist. Dann steht hier dein direkter Ansprechpartner.</div>
 </div>
 <div data-show="showSH" hidden>
 <div style="background: #111; color: #f4f1ea; border-radius: 12px; padding: 28px; display: flex; flex-direction: column; gap: 12px">
@@ -339,7 +440,6 @@ footer .wrap{padding-bottom:110px!important}footer a{color:#f4f1ea!important;fon
 <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #c9c4ba">Direkt von uns aus Kiel, mit eigener Lieferung in Schleswig-Holstein.</p>
 <a href="mailto:level.up.tasteman@gmail.com" style="font-size: 18px; font-weight: 600">level.up.tasteman@gmail.com</a>
 <a href="tel:+4943118404" style="font-size: 18px">0431 18404</a>
-<a href="mailto:level.up.tasteman@gmail.com?subject=Muster-Anfrage%20Level%20Up%20Buns" style="margin-top: 8px; background: #f2a51a; color: #111; text-decoration: none; font-weight: 700; padding: 14px 22px; border-radius: 6px; align-self: flex-start">Muster anfordern</a>
 </div>
 </div>
 <div data-show="showPartner" hidden>
@@ -349,12 +449,11 @@ footer .wrap{padding-bottom:110px!important}footer a{color:#f4f1ea!important;fon
 <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #c9c4ba">Unser Vertriebspartner für alle Bundesländer außer Schleswig-Holstein und für Österreich.</p>
 <a href="mailto:info@op-solution.food" style="font-size: 18px; font-weight: 600">info@op-solution.food</a>
 <a href="tel:+4915126349421" style="font-size: 18px">+49 151 26349421</a>
-<a href="#anfrage" style="margin-top: 8px; background: #f2a51a; color: #111; text-decoration: none; font-weight: 700; padding: 14px 22px; border-radius: 6px; align-self: flex-start">Muster anfordern</a>
-</div>
 </div>
 </div>
 </div>
 </section>
+
 
 <footer style="border-top: 1px solid #262626">
 <div class="wrap" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding-top: 32px; padding-bottom: 40px; font-size: 14px; color: #9c978d">
@@ -378,12 +477,9 @@ footer .wrap{padding-bottom:110px!important}footer a{color:#f4f1ea!important;fon
 
 </div>
 <script>
-document.getElementById('region').addEventListener('change',function(e){
- var r=e.target.value;
- var s={showNone:r==='',showSH:r==='sh',showPartner:r==='de'||r==='at'};
- document.querySelectorAll('[data-show]').forEach(function(el){el.hidden=!s[el.dataset.show];});
-});
 (function(){var T=[['Golden Ban','assets/7ad7b0126c8a6abf0919ecd236f48277.m4a'],['Level Up Your Taste Vibes','assets/342de3ba595b120e9df535def6b7cc7b.m4a']],i=0,a=document.getElementById('mpAudio'),b=document.getElementById('mpPlay'),t=document.getElementById('mpTitle'),P='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"></path></svg>',Q='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>';function load(n){i=n%T.length;t.textContent=T[i][0];a.src=T[i][1];}function ui(){var on=!a.paused;b.innerHTML=on?Q:P;b.setAttribute('aria-label',on?'Musik pausieren':'Musik abspielen');}load(0);b.addEventListener('click',function(){if(a.paused)a.play();else a.pause();});document.getElementById('mpNext').addEventListener('click',function(){var on=!a.paused;load(i+1);if(on)a.play();});a.addEventListener('ended',function(){load(i+1);a.play();});a.addEventListener('play',ui);a.addEventListener('pause',ui);})();
 </script>
+<script src="doener-map/config.js"></script>
+<script src="anfrage.js"></script>
 </body>
 </html>
