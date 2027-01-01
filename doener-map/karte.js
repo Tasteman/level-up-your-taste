@@ -21,7 +21,7 @@ window.SFMKarte = function (box) {
   };
   (async () => {
     try {
-      await skript(basis + 'lib/maplibre-gl.js'); await skript(basis + 'app.js?v=4');
+      await skript(basis + 'lib/maplibre-gl.js'); await skript(basis + 'app.js?v=5');
       const fertig = await window.starteKarte3D(box, { basis, melde, start: !stand.sicht });
       fertig.laeden(stand.laeden); fertig.nebel(stand.nebel); fertig.waehle(stand.wahl);
       if (stand.sicht) fertig.sicht(...stand.sicht); if (stand.popup) fertig.popup(...stand.popup);
