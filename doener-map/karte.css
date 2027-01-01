@@ -56,3 +56,6 @@ body.karte-voll{overflow:hidden}
 @media (max-width:900px){.mapbox:not(.voll){height:72vh;min-height:420px}}
 @media (max-width:600px){.ziele{gap:6px;padding:0 8px}.ziele button{padding:0 10px;font-size:13px}.lang{display:none}.kurz{display:inline}#kListe{top:auto;left:12px;width:auto;height:80%}#kOrt{right:14px}}
 @media (prefers-reduced-motion:reduce){#kOrt,#karteLaedt{transition:none}}
+.frisch{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:1101;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);padding:10px 8px 10px 16px;background:#151515;border:1px solid var(--gold);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.6);font-size:15px;line-height:1.35}
+.frisch .btn{white-space:nowrap;padding:10px 16px}
+.frisch .x{flex:none;width:44px;height:44px;border:0;background:none;color:#aaa;font-size:16px;cursor:pointer}
