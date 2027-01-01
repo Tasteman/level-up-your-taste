@@ -2,6 +2,8 @@
 export const KACHELN = 'https://tiles.openfreemap.org';
 const z = (...a) => ['interpolate', ['linear'], ['zoom'], ...a], ze = (...a) => ['interpolate', ['exponential', 1.6], ['zoom'], ...a];
 const F = ['Noto Sans Bold'], K = c => ['==', ['get', 'class'], c], IN = (...c) => ['in', ['get', 'class'], ['literal', c]];
+// Unter der Hohenzollernbrücke zeichnet die flache Karte keine Gleise und Wege, die liegen oben auf dem 3D-Modell
+const neben = ['any', ['!=', ['get', 'brunnel'], 'bridge'], ['>', ['distance', { type: 'LineString', coordinates: [[6.9634, 50.94142], [6.968, 50.94142]] }], 25]];
 const offen = ['!=', ['get', 'brunnel'], 'tunnel'];
 const NAME = ['coalesce', ['get', 'name:de'], ['get', 'name']];
 
@@ -32,7 +34,7 @@ export function stil(laender, orte) {
       { id: 'bach', type: 'line', source: S, 'source-layer': 'waterway', minzoom: 7, filter: offen, paint: { 'line-color': '#2f8ea8', 'line-width': ze(7, ['match', ['get', 'class'], 'river', .8, 0], 12, ['match', ['get', 'class'], 'river', 2.4, .6], 18, ['match', ['get', 'class'], 'river', 16, 5]) } },
       '3d-wasser',
       flaeche('rollfeld', 'aeroway', ['==', ['geometry-type'], 'Polygon'], '#8d829c', { min: 11 }), { id: 'startbahn', type: 'line', source: S, 'source-layer': 'aeroway', minzoom: 11, paint: { 'line-color': '#6a5f7e', 'line-width': ze(11, 1, 16, 24) } },
-      { id: 'weg', type: 'line', source: S, 'source-layer': 'transportation', minzoom: 14, filter: ['all', IN('path', 'track', 'pedestrian'), offen], paint: { 'line-color': '#dcc3a6', 'line-width': ze(14, .6, 18, 6) } },
+      { id: 'weg', type: 'line', source: S, 'source-layer': 'transportation', minzoom: 14, filter: ['all', IN('path', 'track', 'pedestrian'), offen, neben], paint: { 'line-color': '#dcc3a6', 'line-width': ze(14, .6, 18, 6) } },
       strasse('str-klein-rand', ['minor', 'service', 'busway'], '#cdb5b4', [12, .4, 14, 3, 18, 34], { m: 10.4, min: 12.5 }),
       strasse('str-mittel-rand', ['secondary', 'tertiary'], '#d9bfb6', [9, .6, 14, 7, 18, 48], { m: 12.6, min: 10 }),
       strasse('str-gross-rand', ['motorway', 'trunk', 'primary'], z(6, '#ff8a5c', 12, '#ffb26b', 15, '#e5cbb9'), [5, .6, 9, 2.4, 14, 11, 18, 64], { m: 14 }),
@@ -41,13 +43,13 @@ export function stil(laender, orte) {
       strasse('str-gross', ['motorway', 'trunk', 'primary'], z(6, '#ffc07a', 11, '#8a5a78', 14, '#4d4262'), [5, .3, 9, 1.2, 14, 8, 18, 52], { m: 10.5 }),
       strasse('str-licht', ['motorway', 'trunk', 'primary', 'secondary'], '#ffae5e', [12, 2, 14, 12, 18, 60], { min: 12, max: 15, paint: { 'line-blur': ze(12, 2, 14, 10, 18, 44), 'line-opacity': .30 } }),
       strasse('str-mitte', ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'], '#ffe3a8', [14, .4, 18, 2.2], { min: 14.5, max: 15.2, paint: { 'line-dasharray': [6, 7], 'line-opacity': .85 } }),
-      { id: 'bahn', type: 'line', source: S, 'source-layer': 'transportation', minzoom: 11, filter: ['all', IN('rail', 'transit'), offen], paint: { 'line-color': '#6b5a78', 'line-width': ze(11, .5, 14, 1.6, 18, 7), 'line-dasharray': [2, 1] } },
+      { id: 'bahn', type: 'line', source: S, 'source-layer': 'transportation', minzoom: 11, filter: ['all', IN('rail', 'transit'), offen, neben], paint: { 'line-color': '#6b5a78', 'line-width': ze(11, .5, 14, 1.6, 18, 7), 'line-dasharray': [2, 1] } },
       { id: 'haus-flach', type: 'fill', source: S, 'source-layer': 'building', minzoom: 12.8, maxzoom: 14.4, paint: { 'fill-color': '#b98a80', 'fill-opacity': z(12.8, 0, 13.3, .9, 14, .9, 14.4, 0) } },
       { id: 'grenze', type: 'line', source: S, 'source-layer': 'boundary', filter: ['==', ['get', 'admin_level'], 2], paint: { 'line-color': '#f3c6e4', 'line-opacity': .45, 'line-width': 1 } },
       { id: 'de-glut', type: 'line', source: 'laender', maxzoom: 11, paint: { 'line-color': '#ff3f9e', 'line-width': z(5, 5, 9, 10), 'line-blur': z(5, 5, 9, 9), 'line-opacity': z(8, .6, 11, 0) } },
       { id: 'de-linie', type: 'line', source: 'laender', maxzoom: 12, paint: { 'line-color': '#ffe1f0', 'line-width': z(5, .7, 9, 1.4), 'line-opacity': z(8, .9, 12, 0) } },
       '3d-himmel',
-      { id: 'strassenname', type: 'symbol', source: S, 'source-layer': 'transportation_name', minzoom: 15.8, filter: ['!', IN('ferry')], layout: { 'symbol-placement': 'line', 'symbol-spacing': 420, 'text-field': NAME, 'text-font': F, 'text-size': 11.5 }, paint: { 'text-color': '#fff3e2', 'text-halo-color': '#45305f', 'text-halo-width': 1.6 } },
+      { id: 'strassenname', type: 'symbol', source: S, 'source-layer': 'transportation_name', minzoom: 15.8, filter: ['all', ['!', IN('ferry')], ['!=', ['get', 'name'], 'Hohenzollernbrücke']], layout: { 'symbol-placement': 'line', 'symbol-spacing': 420, 'text-field': NAME, 'text-font': F, 'text-size': 11.5 }, paint: { 'text-color': '#fff3e2', 'text-halo-color': '#45305f', 'text-halo-width': 1.6 } },
       '3d-haupt',
       ort('ort-klein', IN('village', 'suburb', 'town'), 10, 16, [10, 11, 15, 15]),
       ort('ort-stadt', IN('city'), 6.6, 14.5, [6, 11, 12, 22], { layout: { 'text-transform': 'uppercase', 'text-letter-spacing': .05 } }),

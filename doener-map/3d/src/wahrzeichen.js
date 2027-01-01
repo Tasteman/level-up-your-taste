@@ -1,6 +1,7 @@
 // Wahrzeichen als eigene 3D-Modelle (Maße in Metern, x = Ost, y = Nord, z = oben).
 // Jedes Modell wird aus einfachen Körpern gebaut, es gibt keine fremden 3D-Dateien.
 import { koelnerDom } from './koelnerdom.js';
+import { hohenzollernbruecke } from './hohenzollernbruecke.js';
 const hex = h => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
 export const KIND = { plain: 0, wohn: 1, glas: 2, glow: 3, dach: 4 };
 
@@ -186,6 +187,7 @@ const M = {
   magdeburg(b) { kirche(b, { l: 100, w: 42, h: 34, dach: 14, wand: 0xbda38f, rf: 0x7d5750, quer: 54, qx: 22 }); for (const s of [-1, 1]) { b.box(-54, s * 13, 0, 13, 13, 74, 0xbda38f); for (let i = 2; i < 5; i++) b.box(-60.7, s * 13, i * 14, .5, 5, 8, 0xffb95e, 3); b.spitze(-54, s * 13, 74, 7.5, 30, 0xbda38f); } b.box(-52, 0, 0, 10, 14, 48, 0xbda38f); },
   erfurt(b) { b.fels(0, 0, 0, 92, 58, 12, 0xa98f78, 0x94a866, 4, 2, .9); b.at(-8, -12, 12, 0, c => { kirche(c, { l: 64, w: 30, h: 26, dach: 14, wand: 0xcdb08f, rf: 0x6d6a80 }); c.box(4, 0, 0, 20, 18, 44, 0xcdb08f, 1); c.spitze(4, 0, 44, 8, 25, 0x6d6a80); for (const s of [-1, 1]) c.spitze(4, s * 8, 44, 5, 20, 0x6d6a80); }); b.at(-50, 32, 12, 0, c => { c.box(0, 0, 0, 52, 22, 18, 0xcdb08f); c.dach(0, 0, 18, 52, 22, 16, 0x8a4c42, 0xcdb08f); for (const s of [-1, 0, 1]) { c.box(-26, s * 8, 0, 7, 7, 34, 0xcdb08f); c.spitze(-26, s * 8, 34, 5, 24, 0x6d6a80, 4); } }); for (let i = 0; i < 8; i++) b.box(84 + i * 3, 6, 0, 3, 24, 12 - i * 1.5, 0xe2cfb8); },
   sanssouci(b) { for (let i = 0; i < 6; i++) b.box(0, -30 - i * 11, 0, 120 - i * 2, 12, 15 - i * 2.5, i % 2 ? 0x7fa55c : 0x93b968); b.box(0, 6, 0, 130, 62, 15, 0x93b968); b.at(0, 0, 15, 0, c => { c.box(0, 0, 0, 96, 14, 10, 0xffd36b, 1); c.dach(0, 0, 10, 96, 14, 3, 0x6fae9c, 0xffd36b); c.rund(0, -5, 0, [[9, 0], [9, 11]], 0xffd36b, 18, 1); c.kuppel(0, -5, 11, 9, 8, ST.kupfer); c.spitze(0, -5, 18.5, 1.2, 4, ST.gold, 8); for (const s of [-1, 1]) { c.rund(s * 48, 0, 0, [[7, 0], [7, 10]], 0xffd36b, 14, 1); c.kuppel(s * 48, 0, 10, 7, 4, 0x6fae9c); } }); b.rund(0, -112, 0, [[19, 0], [19, 1], [17, 1], [0, 1.1]], 0x4fb3c9, 24); b.rund(0, -112, 1, [[1, 0], [.2, 22]], 0xe8fbff, 8, 3); },
+  hohenzollernbruecke,
   hohenzollern(b) { b.fels(0, 0, 0, 190, 160, 110, ST.wald, 0x7f9a60, 3, 5, .42); b.at(0, 0, 108, 0, c => { const w = 0xe0c9a8, d = 0x59607a; c.rund(0, 0, 0, [[66, 0], [64, 10]], 0xbda38f, 10); c.at(0, 0, 9, 0, e => { e.box(-22, 14, 0, 40, 13, 24, w, 1); e.dach(-22, 14, 24, 40, 13, 10, d, w); e.box(20, 16, 0, 34, 12, 20, w, 1); e.dach(20, 16, 20, 34, 12, 9, d, w); for (const [x, y, h] of [[-44, 16, 42], [-4, 20, 50], [40, 14, 38], [-44, -4, 32]]) e.turm(x, y, 0, 5, h, w, d, 18, 8, 1); e.box(20, -22, 0, 26, 11, 16, w, 1); e.dach(20, -22, 16, 26, 11, 10, d, w); e.spitze(8, -22, 20, 3, 22, d); e.turm(-20, -26, 0, 4, 24, w, d, 12); }); }); },
   eltz(b) { b.fels(0, 0, 0, 62, 42, 34, 0x80776c, 0x6f9058, 7, 4, .6); b.at(0, 0, 32, 0, c => { const w = 0xe9d3b2, d = 0x5a566c; [[-14, 6, 15, 13, 32], [0, 8, 14, 14, 38], [14, 5, 14, 13, 34], [-10, -8, 14, 12, 28], [9, -8, 15, 12, 30]].forEach(([x, y, a, e, h], i) => { c.box(x, y, 0, a, e, h, w, 1); c.at(x, y, h, i % 2 ? 90 : 0, f => f.dach(0, 0, 0, i % 2 ? e : a, i % 2 ? a : e, 11, d, 0xa04f3f, .5)); for (const s of [-1, 1]) c.turm(x + s * a * .42, y + (y > 0 ? 1 : -1) * e * .5, h - 8, 1.9, 11, w, d, 7, 8); }); }); },
   bastei(b) { for (let i = 0; i < 9; i++) b.at((i - 4) * 24, Math.sin(i * 2.1) * 18, 0, i * 40, c => c.fels(0, 0, 0, 11 + i % 3 * 3, 10, 80 + (i * 37 % 40), 0xb39a80, 0x6f9058, i, 7, .6)); for (let i = 0; i < 6; i++) { b.box(-38 + i * 15, 0, 0, 4, 5, 74, 0xd6b08a); } b.box(0, 0, 74, 96, 5, 7, 0xd6b08a); },
@@ -197,6 +199,7 @@ const M = {
 // stufe 1 = schon in der Deutschland-Ansicht, 2 und 3 = erst näher dran.
 export const WAHRZEICHEN = [
   ['koelnerDom', 'Kölner Dom', 'Köln', 50.94133, 6.95813, 1, 0, -1, -2],
+  ['hohenzollernbruecke', 'Hohenzollernbrücke', 'Köln', 50.9414, 6.9657, 3, 0, 0, 0],
   ['brandenburgerTor', 'Brandenburger Tor', 'Berlin', 52.51627, 13.37772, 1, -6, 0, 0],
   ['elbphilharmonie', 'Elbphilharmonie', 'Hamburg', 53.54133, 9.98413, 1, 25, -2, -9],
   ['holstentor', 'Holstentor', 'Lübeck', 53.86622, 10.67969, 1, 10, -2, -6],
