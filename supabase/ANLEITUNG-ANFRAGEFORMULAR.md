@@ -8,4 +8,6 @@ Das Formular auf der Startseite schickt Anfragen an die Supabase-Funktion `anfra
    - `GMAIL_USER`: die Gmail-Adresse, von der die Mails kommen
    - `GMAIL_APP_PASSWORT`: ein App-Passwort dieses Kontos (Google-Konto → Sicherheit, Bestätigung in zwei Schritten muss an sein). Nie ins Repository schreiben.
 
-Ohne Schritt 3 werden Anfragen nur gespeichert. Alle Anfragen stehen im Admin-Bereich unter **Anfragen**, dort kann man sie abhaken und löschen.
+**Stand Januar 2027:** Schritt 1 und 2 sind erledigt, Schritt 3 ist bewusst offen. Ohne Schritt 3 werden Anfragen nur gespeichert, und Anfragen für OP Solution Food leitet man im Admin-Bereich per Knopf weiter. Wer Schritt 3 nachholt, muss Gmail in der Datenschutzerklärung (Punkt 3) ergänzen.
+
+ Alle Anfragen stehen im Admin-Bereich unter **Anfragen**, dort kann man sie abhaken und löschen.

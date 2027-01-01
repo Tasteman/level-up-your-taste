@@ -110,14 +110,19 @@ async function anfragen(){
   const reload = () => { pane.textContent = ''; return anfragen(); };
   const act = (label, fn) => h('button', { type:'button', class:'btn small ghost', onclick: async () => { let ok = false; await run(msg, async () => { await fn(); ok = true; }); if(ok) reload(); } }, label);
   const wo = { sh:'Schleswig-Holstein', de:'Anderes Bundesland', at:'Österreich' };
+  // Ohne automatischen Mailversand muss die Anfrage von Hand an den Vertriebspartner gehen.
+  const weiterleiten = a => a.empfaenger === 'op' && !a.mail_ok && a.status === 'neu';
+  const opMail = a => 'mailto:info@op-solution.food?subject=' + encodeURIComponent('Muster-Anfrage: ' + a.betrieb + ', ' + a.ort) + '&body=' + encodeURIComponent(
+    ['Laden: ' + a.betrieb, 'Name: ' + a.name, 'Ort: ' + a.ort + ' (' + wo[a.region] + ')', 'E-Mail: ' + (a.email || 'nicht angegeben'), 'Telefon: ' + (a.telefon || 'nicht angegeben'),
+      'Interesse: ' + a.interesse.join(', '), '', a.nachricht || ''].join('\r\n'));
   pane.append(h('div', { class:'card' }, h('h2', null, 'Anfragen (' + list.filter(a => a.status === 'neu').length + ' neu)'), msg,
     list.length ? h('div', { class:'tbl' }, h('table', null, h('thead', null, h('tr', null, ['Wann', 'Laden', 'Kontakt', 'Wunsch', ''].map(x => h('th', null, x)))),
       h('tbody', null, list.map(a => h('tr', null,
-        h('td', null, dt(a.created_at), h('div', null, h('span', { class:'pill ' + (a.status === 'neu' ? 'gold' : 'ok') }, a.status === 'neu' ? 'Neu' : 'Erledigt')), a.mail_ok ? null : h('div', null, h('span', { class:'pill red' }, 'Keine E-Mail verschickt'))),
+        h('td', null, dt(a.created_at), h('div', null, h('span', { class:'pill ' + (a.status === 'neu' ? 'gold' : 'ok') }, a.status === 'neu' ? 'Neu' : 'Erledigt')), weiterleiten(a) ? h('div', null, h('span', { class:'pill red' }, 'Noch weiterleiten')) : null),
         h('td', null, h('strong', null, a.betrieb), h('div', { class:'muted' }, a.ort + ', ' + wo[a.region]), h('div', { class:'muted' }, 'Für ' + (a.empfaenger === 'botan' ? 'Botan Food' : 'OP Solution Food'))),
         h('td', null, a.name, a.email ? h('div', null, h('a', { href:'mailto:' + encodeURIComponent(a.email) }, a.email)) : null, a.telefon ? h('div', null, h('a', { href:'tel:' + a.telefon.replace(/[^+0-9]/g, '') }, a.telefon)) : null),
         h('td', null, a.interesse.join(', '), a.nachricht ? h('div', { class:'muted', style:'white-space:pre-wrap' }, a.nachricht) : null),
-        h('td', null, h('div', { class:'row' }, act(a.status === 'neu' ? 'Erledigt' : 'Wieder öffnen', () => api('admin_anfrage_status', { p_id:a.id, p_status: a.status === 'neu' ? 'erledigt' : 'neu' })),
+        h('td', null, h('div', { class:'row' }, weiterleiten(a) ? h('a', { class:'btn small', style:'color:#111;text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box', href:opMail(a) }, 'An OP Solution weiterleiten') : null, act(a.status === 'neu' ? 'Erledigt' : 'Wieder öffnen', () => api('admin_anfrage_status', { p_id:a.id, p_status: a.status === 'neu' ? 'erledigt' : 'neu' })),
           h('button', { type:'button', class:'btn small red', onclick: async () => { if(!confirm('Diese Anfrage endgültig löschen?')) return; let ok = false; await run(msg, async () => { await api('admin_anfrage_loeschen', { p_id:a.id }); ok = true; }); if(ok) reload(); } }, 'Löschen')))))))) : h('p', { class:'muted' }, 'Noch keine Anfragen.')));
 }
 
